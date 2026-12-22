@@ -91,12 +91,13 @@ nav button.on{color:var(--acc);font-weight:700}
 
 <script>
 const KEY='buxgalter_panel_v1', VAT=12;
-const TABS=[['bosh','Bosh','Boshqaruv paneli'],['hujjat','Hujjat','Hujjatlar'],['bank','Bank','Bank va solishtirish'],['qqs','Soliq','Soliq hisobi'],['muddat','Muddat','Muddatlar'],['arxiv','Arxiv','Hujjatlar arxivi'],['namuna','Namuna','Hujjat namunalari'],['bot','Yordamchi','Yordamchi'],['sozlama','Sozlama','Sozlamalar va bulut']];
+const TABS=[['bosh','Bosh','Boshqaruv paneli'],['hujjat','Hujjat','Hujjatlar'],['didox','Didox','Didox hujjatlari'],['bank','Bank','Bank va solishtirish'],['prov','Provodka','Bank provodkalari'],['qqs','Soliq','Soliq hisobi'],['muddat','Muddat','Muddatlar'],['lot','Lotlar','Lotlar tahlili'],['arxiv','Arxiv','Hujjatlar arxivi'],['namuna','Namuna','Hujjat namunalari'],['bot','Yordamchi','Yordamchi'],['sozlama','Sozlama','Sozlamalar va bulut']];
 const IC={bosh:'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 22V12h6v10',hujjat:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M16 13H8 M16 17H8 M10 9H8',
  bank:'M2 5h20v14H2z M2 10h20',qqs:'M19 5L5 19 M7 5.5a2 2 0 1 0 .01 0 M17 16.5a2 2 0 1 0 .01 0',muddat:'M3 4h18v18H3z M16 2v4 M8 2v4 M3 10h18',
  arxiv:'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z',namuna:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M12 18v-6 M9 15h6',
  bot:'M21 12a8 8 0 0 1-11.7 7L3 21l2-5.3A8 8 0 1 1 21 12z',sozlama:'M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M1 14h6 M9 8h6 M17 16h6',
- up:'M23 6l-9.5 9.5-5-5L1 18 M17 6h6v6',cart:'M6 6h15l-1.5 9h-12z M6 6L5 2H2 M9 20a1 1 0 1 0 .01 0 M18 20a1 1 0 1 0 .01 0',money:'M12 1v22 M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6'};
+ didox:'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3',
+ lot:'M12 20V10 M18 20V4 M6 20v-4',prov:'M4 6h16 M4 12h16 M4 18h10',up:'M23 6l-9.5 9.5-5-5L1 18 M17 6h6v6',cart:'M6 6h15l-1.5 9h-12z M6 6L5 2H2 M9 20a1 1 0 1 0 .01 0 M18 20a1 1 0 1 0 .01 0',money:'M12 1v22 M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6'};
 const ico=(k,s)=>`<svg width="${s||20}" height="${s||20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[k]}"/></svg>`;
 function applyTheme(){if(document.documentElement&&document.documentElement.setAttribute)document.documentElement.setAttribute('data-theme',S.theme==='dark'?'dark':'light')}
 function blank(){return{docs:[],bank:[],dl:[],files:[],chat:[]}}
@@ -105,6 +106,7 @@ function load(){
   return{co:'KROFF',month:new Date().toISOString().slice(0,7),tab:'bosh',cos:{'KROFF':blank(),'AMS':blank(),'Drive Upgrade':blank()}};
 }
 let S=load();S.cfg=S.cfg||{};S.hash=S.hash||{};S.lastPull=S.lastPull||0;
+S.didox=S.didox||{};S.didox.docs=S.didox.docs||[];S.didox.tov=S.didox.tov||[];
 const TAXDEF={'KROFF':{mode:'aylanma',rate:4},'AMS':{mode:'qqs',rate:12},'Drive Upgrade':{mode:'qqs',rate:12}};
 Object.keys(S.cos).forEach(c=>{S.cos[c].tax=S.cos[c].tax||Object.assign({},TAXDEF[c]||{mode:'qqs',rate:12});S.cos[c].files=S.cos[c].files||[]});
 function taxOf(d){return d.tax||{mode:'qqs',rate:12}}
@@ -182,11 +184,28 @@ function num(v){
   else s=s.replace(',','.');
   return /^-?\d+(\.\d+)?$/.test(s)?parseFloat(s):NaN;
 }
+function parseDelim(txt,dl){
+  const rows=[];let row=[],cur='',q=false;
+  for(let i=0;i<txt.length;i++){const c=txt[i];
+    if(q){if(c==='"'){if(txt[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
+    else if(c==='"'&&cur==='')q=true;
+    else if(c===dl){row.push(cur.trim());cur=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&txt[i+1]==='\n')i++;row.push(cur.trim());cur='';if(row.some(x=>x!==''))rows.push(row);row=[]}
+    else cur+=c}
+  row.push(cur.trim());if(row.some(x=>x!==''))rows.push(row);
+  return rows;
+}
 function readRows(file){return new Promise((res,rej)=>{
   const fr=new FileReader();
   fr.onerror=()=>rej(new Error('Fayl oʻqilmadi'));
   fr.onload=()=>{try{
     const buf=fr.result;
+    if(/\.json$/i.test(file.name)){
+      let j=JSON.parse(new TextDecoder('utf-8').decode(buf));if(!Array.isArray(j))j=j.items||j.data||j.results||[];
+      if(!j.length||typeof j[0]!=='object')throw new Error('JSON ichida roʻyxat topilmadi');
+      const keys=[];j.forEach(o=>Object.keys(o).forEach(k=>{if(keys.indexOf(k)<0)keys.push(k)}));
+      return res([keys].concat(j.map(o=>keys.map(k=>o[k]==null?'':(typeof o[k]==='object'?JSON.stringify(o[k]):o[k])))));
+    }
     if(/\.xlsx?$/i.test(file.name)){
       if(!window.XLSX)throw new Error('Excel kutubxonasi yuklanmadi (internet kerak)');
       const wb=XLSX.read(buf,{type:'array',cellDates:true});
@@ -195,7 +214,7 @@ function readRows(file){return new Promise((res,rej)=>{
     let txt;try{txt=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){txt=new TextDecoder('windows-1251').decode(buf)}
     const lines=txt.split(/\r?\n/).filter(l=>l.trim());
     const dl=['#',';','\t','|',','].map(c=>[c,lines.slice(0,20).reduce((a,l)=>a+(l.split(c).length-1),0)]).sort((a,b)=>b[1]-a[1])[0][0];
-    res(lines.map(l=>l.split(dl).map(x=>x.trim())));
+    res(parseDelim(txt,dl));
   }catch(e){rej(e)}};
   fr.readAsArrayBuffer(file);
 })}
@@ -264,7 +283,7 @@ const TEACH={
  osv:'1C dan hisobot olish:\n1) Отчеты → Оборотно-сальдовая ведомость.\n2) Davrni tanlang, Сформировать.\n3) Excelga saqlash: hisobotda Ctrl+S, turini “Лист Excel (*.xlsx)” qiling.\nHozircha ОСВ ni panel oʻqimaydi. Keyingi versiyada qoʻshamiz.',
  bank:'Bank faylini yuklash:\n1) Bankdan koʻchirmani TXT yoki Excel qilib yuklab oling.\n2) Panelda “Bank” boʻlimida “fayldan yuklash” orqali tanlang.\n3) Ustunlarni koʻrsating: sana, izoh, kirim/chiqim. Birinchi marta shuning uchun 1 daqiqa ketadi.\nQayta yuklasangiz takrorlar qoʻshilmaydi.',
  aylanma:'Aylanma soliq: baza davr daromadi (aylanma), foyda emas. Soliq = aylanma × stavka. Bunda QQS alohida hisoblanmaydi, xarid xarajatlari soliqni kamaytirmaydi. Hisobot muddatini “Muddat” boʻlimiga qoʻying. “Soliq” boʻlimida rejim va stavkani oʻzgartirish mumkin, hisob taxminiy.',
- didox:'Didox fakturalari:\nAgar Didox roʻyxatni Excel yoki CSV qilib bersa, “Hujjat” boʻlimidan fayl sifatida yuklang va ustunlarni tanlang. Zip arxivdagi fakturalarni toʻgʻridan-toʻgʻri oʻqishni keyingi versiyada qoʻshamiz.'
+ didox:'Didox hujjatlari:\n“Didox” boʻlimi roboti (AL-BIRJACHIM Ishchi) yuborgan hujjatlarni koʻrsatadi: kiruvchi va chiquvchi fakturalar, ishonchnoma, yuk xati, shartnoma, ularning tovarlari va imzo kutayotganlari.\nShu oydagilarni “Hujjat” boʻlimiga koʻchirib, bank bilan solishtirish va QQS hisobiga qoʻshish mumkin.\nAgar Didox roʻyxatni Excel yoki CSV qilib bersa, “Hujjat” boʻlimidan fayl sifatida ham yuklash mumkin.'
 };
 
 /* ---- bulut (Supabase) ---- */
@@ -273,7 +292,7 @@ const setSyn=t=>{const e=$('syn');if(e)e.textContent=t};
 function setSess(j){S.sess={at:j.access_token,rt:j.refresh_token,exp:Date.now()+j.expires_in*1000-60000}}
 async function cloudLogin(email,pw){
   const r=await fetch(S.cfg.url+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:S.cfg.key,'Content-Type':'application/json'},body:JSON.stringify({email,password:pw})});
-  const j=await r.json();if(!r.ok)throw new Error(j.error_description||j.msg||'Kirish xato');setSess(j);
+  const j=await r.json();if(!r.ok)throw new Error(j.error_description||j.msg||j.message||j.error||('Kirish xato ('+r.status+')'));setSess(j);
 }
 async function ensureAuth(){
   if(!S.sess)throw new Error('Kirilmagan');
@@ -288,6 +307,14 @@ async function sb(path,opt){
   return r.status===204?null:r.json();
 }
 const arrOf=(d,k)=>k==='doc'?d.docs:k==='bank'?d.bank:k==='file'?(d.files=d.files||[]):d.dl;
+const DXK={didox:'docs',dtov:'tov'};
+function dxPull(r){
+  const arr=S.didox[DXK[r.kind]],i=arr.findIndex(x=>x.id===r.id);
+  if(r.deleted){if(i>=0)arr.splice(i,1);return}
+  const o=Object.assign({id:r.id,co:r.co},r.data||{});
+  if(i>=0)arr[i]=o;else arr.push(o);
+  if(arr.length>12000)arr.splice(0,arr.length-12000);
+}
 async function syncPush(){
   const up=[],seen={};
   Object.keys(S.cos).forEach(co=>['doc','bank','dl','file'].forEach(k=>arrOf(S.cos[co],k).forEach(x=>{
@@ -306,6 +333,7 @@ async function syncPull(){
   for(;;){
     const rows=await sb('rows?select=co,kind,id,data,deleted,ts&ts=gt.'+S.lastPull+'&order=ts.asc&limit=1000');
     rows.forEach(r=>{
+      if(DXK[r.kind]){dxPull(r);S.lastPull=Math.max(S.lastPull,r.ts);return}
       const d=S.cos[r.co];if(!d)return;
       const arr=arrOf(d,r.kind),i=arr.findIndex(x=>x.id===r.id),key=r.co+'|'+r.kind+'|'+r.id;
       if(r.deleted){if(i>=0)arr.splice(i,1);delete S.hash[key]}
@@ -530,6 +558,45 @@ const dataCard=()=>`<div class="card"><h2>Maʼlumot</h2><div class="row">
     <button class="s" data-a="demo">Namuna maʼlumot</button><button class="s" data-a="exp">Zaxira (JSON)</button><button class="s" data-a="imp">Tiklash</button><button class="s" data-a="clr">Shu korxonani tozalash</button></div>
     <input id="file" type="file" accept=".json" hidden>
     <div class="note">Namuna maʼlumotni sinov uchun Drive Upgrade korxonasida bosing, keyin “Shu korxonani tozalash”.</div></div>`;
+
+/* ---- lotlar tahlili (yopilgan bitimlar) ---- */
+const DKEY='buxgalter_deals_v1';
+let DEALS=[],LOTPEND=null;
+try{DEALS=JSON.parse(localStorage.getItem(DKEY)||'[]')}catch(e){DEALS=[]}
+const normH=s=>String(s==null?'':s).toLowerCase().replace(/[^a-z0-9а-яё]/g,'');
+const LFIELDS=[['start','Boshlangʻich narx',['startcost','boshlangichnarx','boshlangichsumma','startprice','начальнаяцена','начальнаясумма']],
+ ['deal','Yakuniy (bitim) narx',['dealcost','yakuniynarx','bitimsummasi','dealprice','winprice','итоговаяцена','ценасделки','суммасделки']],
+ ['part','Ishtirokchilar soni',['participantscount','ishtirokchilarsoni','ishtirokchilar','participants','количествоучастников']],
+ ['date','Bitim sanasi',['dealat','bitimsanasi','dealdate','sana','date','дата']],
+ ['win','Gʻolib',['providername','goliblar','gholib','winner','provider','победитель','поставщик']],
+ ['cust','Buyurtmachi',['customername','buyurtmachi','customer','заказчик']],
+ ['title','Lot nomi',['title','nomi','lotnomi','mahsulot','name','наименование','предмет']],
+ ['no','Lot raqami',['displayno','lotraqami','lotnumber','tradeid','id']],
+ ['cur','Valyuta',['currency','valyuta','валюта']]];
+function detectLot(head){
+  const hn=head.map(normH),used={},map={};
+  LFIELDS.forEach(f=>{let k=-1;
+    for(let i=0;i<hn.length&&k<0;i++)if(!used[i]&&f[2].indexOf(hn[i])>=0)k=i;
+    for(let i=0;i<hn.length&&k<0;i++)if(!used[i]&&f[2].some(a=>a.length>=6&&hn[i].indexOf(a)>=0))k=i;
+    map[f[0]]=k;if(k>=0)used[k]=1});
+  return map;
+}
+function pct(a,p){const s=a.slice().sort((x,y)=>x-y);if(!s.length)return 0;const i=(s.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i);return s[lo]+(s[hi]-s[lo])*(i-lo)}
+function lotRows(f){
+  const kws=(f.kw||'').toLowerCase().split(',').map(x=>x.trim()).filter(Boolean),cu=(f.cu||'').toLowerCase();let from=null;
+  if(f.per&&f.per!=='all'){const d=new Date();d.setMonth(d.getMonth()-(+f.per));from=d.toISOString().slice(0,10)}
+  return DEALS.filter(x=>(!kws.length||kws.some(k=>x.t.toLowerCase().indexOf(k)>=0))&&(!cu||(x.c||'').toLowerCase().indexOf(cu)>=0)&&(!from||!x.dt||x.dt>=from));
+}
+const discOf=x=>Math.max(-50,Math.min(100,(x.s-x.d)/x.s*100));
+function topBy(rows,key){const m={};rows.forEach(x=>{const k=(x[key]||'').trim();if(!k)return;m[k]=m[k]||{k,n:0,sum:0};m[k].n++;m[k].sum+=x.d});return Object.values(m).sort((a,b)=>b.n-a.n||b.sum-a.sum).slice(0,5)}
+function histo(rows){
+  const edges=[-1e9,0,5,10,15,20,25,30,40,1e9],lab=['<0','0–5','5–10','10–15','15–20','20–25','25–30','30–40','40+'],c=lab.map(()=>0);
+  rows.forEach(x=>{const d=discOf(x);for(let i=0;i<c.length;i++)if(d>=edges[i]&&d<edges[i+1]){c[i]++;break}});
+  const mx=Math.max(1,...c),W=640,H=210,L=34,B=28,T=18,pw=W-L-8,ph=H-T-B,gw=pw/c.length;
+  let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Chegirma taqsimoti">`;
+  c.forEach((v,i)=>{const hh=ph*v/mx,x=L+gw*i+gw*.15;s+=`<rect x="${x}" y="${T+ph-hh}" width="${gw*.7}" height="${Math.max(hh,v?2:0)}" rx="4" fill="var(--acc)"/><text x="${x+gw*.35}" y="${T+ph-hh-5}" text-anchor="middle" font-size="12" fill="var(--tx)">${v||''}</text><text x="${x+gw*.35}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--mut)">${lab[i]}%</text>`});
+  return s+'</svg>';
+}
 const V={
 bosh(){
   const d=D(),s=stats(d,S.month),ps=stats(d,shiftMonth(S.month,-1)),r=reconcile(d);
@@ -544,6 +611,7 @@ bosh(){
    ${kp('qqs','',s.mode==='qqs'?'Toʻlanadigan QQS':'Aylanma soliq ('+s.rate+'%)',s.tax,delta(s.tax,ps.tax))}</div>
   <div class="g2"><div class="card"><h2>Sotuv va xarid · soʻnggi 6 oy</h2>${barChart(ms)}<div class="leg"><span><i style="background:var(--acc)"></i>Sotuv</span><span><i style="background:#f59e0b"></i>Xarid</span></div></div>
    <div class="card"><h2>Bank bilan mosligi</h2>${donut(r.rows)}<div class="note">Hujjatsiz bank harakatlari: ${r.extra.length}</div></div></div>
+  ${dxBoshHtml()}
   <div class="g2e"><div class="card"><h2>Aqlli tekshiruv</h2>${ckHtml(d)}</div>${debtsHtml(d)}</div>
   <div class="g2e"><div class="card"><h2>Yaqin muddatlar</h2>${dl.length?dl.map(x=>dlRow(x,false)).join(''):'<span class="mut">Muddat yoʻq. “Muddat” boʻlimida qoʻshing.</span>'}</div>
    <div class="card"><h2>Tezkor amallar</h2><div class="qa"><button class="p" data-t="hujjat">+ Hujjat</button><button data-t="bank">Bank fayli</button><button data-t="namuna">Namuna yaratish</button><button data-a="xlsx">Excel hisobot</button></div></div></div>`;
@@ -600,7 +668,7 @@ bot(){
   const c=D().chat;
   return`<div class="card"><h2>Yordamchi</h2><div class="chat" id="chat">${c.map(m=>`<div class="m ${m.r}">${esc(m.t)}</div>`).join('')||'<div class="m a">Salom! Raqamlarni soʻrang yoki “nega?”, “oʻrgat” deb yozing, tushuntirib beraman.</div>'}</div>
    <div class="row"><input id="q" placeholder="Savol…" style="flex:1"><button class="p" data-a="ask">→</button></div>
-   <div class="chips">${['Bu oy qancha ishladik?','Nega muammo bor?','QQS nima?','1C dan hisobot qanday olaman?','Bank faylini qanday yuklayman?','Kim qarz?','Soliq qancha?','Muddatlar'].map(x=>`<button class="s" data-a="chip" data-q="${x}">${x}</button>`).join('')}</div>
+   <div class="chips">${['Bu oy qancha ishladik?','Nega muammo bor?','QQS nima?','1C dan hisobot qanday olaman?','Bank faylini qanday yuklayman?','Didox nima koʻrsatadi?','Kim qarz?','Soliq qancha?','Muddatlar'].map(x=>`<button class="s" data-a="chip" data-q="${x}">${x}</button>`).join('')}</div>
    <div class="note">Bu pulsiz variant: tayyor qoidalar va sizning maʼlumotlaringiz asosida javob beradi. Haqiqiy AI emas.</div></div>`;
 }};
 
@@ -625,6 +693,37 @@ V.namuna=function(){
    <div class="note">Bu namuna. Rasmiylashtirishdan oldin buxgalter yoki yurist bilan tekshiring. Word faylda matnni oʻzgartirishingiz mumkin.</div></div>`;
   return h;
 };
+
+V.lot=function(){
+  const f=S.lf||{kw:'',per:'12',cu:'',st:'',co:''},rows=lotRows(f),n=rows.length;
+  let h='';
+  h+=`<div class="card"><h2>Yopilgan bitimlarni yuklash</h2><input id="f_lot" type="file" accept=".xlsx,.xls,.csv,.json,.txt">
+   <div class="note">Excel, CSV yoki JSON. Ustunlar: lot nomi, buyurtmachi, boshlangʻich narx, yakuniy narx, ishtirokchilar soni, sana, gʻolib. Hozir yuklangan: <b>${DEALS.length}</b> ta bitim (faqat shu brauzerda saqlanadi).</div>
+   ${DEALS.length?'<div style="margin-top:8px"><button class="s" data-a="lotclear">Hammasini tozalash</button></div>':''}</div>`;
+  if(LOTPEND){const hd=LOTPEND.head;
+    h+=`<div class="card"><h2>Ustunlarni tekshiring · ${LOTPEND.rows.length} qator</h2><div class="f">`+LFIELDS.map(fl=>`<div><label class="mut">${fl[1]}</label><select id="lm_${fl[0]}"><option value="-1">— yoʻq —</option>${hd.map((x,i)=>`<option value="${i}" ${LOTPEND.map[fl[0]]===i?'selected':''}>${i+1}: ${esc(String(x).slice(0,22))}</option>`).join('')}</select></div>`).join('')
+     +`<button class="p w" data-a="lotload">Yuklash</button><button class="w" data-a="lotcancel">Bekor</button></div></div>`}
+  if(!DEALS.length)return h+'<div class="card"><span class="mut">Hali bitim yuklanmagan. Yakunlangan lotlar roʻyxatini (boshlangʻich va yakuniy narxi bilan) yuklang, panel narx chegirmalari, raqobat va gʻoliblarni tahlil qiladi.</span></div>';
+  h+=`<div class="card"><h2>Qidirish</h2><div class="f"><input id="l_kw" placeholder="Mahsulot (vergul bilan: profnastil, armatura)" value="${esc(f.kw)}">
+   <select id="l_per">${[['all','Hamma vaqt'],['12','Soʻnggi 12 oy'],['6','Soʻnggi 6 oy'],['3','Soʻnggi 3 oy']].map(o=>`<option value="${o[0]}" ${f.per===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
+   <input id="l_cu" placeholder="Buyurtmachi (ixtiyoriy)" value="${esc(f.cu)}"><button class="p" data-a="lotfind">Hisoblash</button></div></div>`;
+  if(n<1)return h+'<div class="card"><span class="mut">Bu shartlarga mos bitim topilmadi.</span></div>';
+  const ds=rows.map(discOf),ps=rows.filter(x=>x.p!=null).map(x=>x.p),solo=rows.filter(x=>x.p!=null&&x.p<=1).length;
+  const p25=pct(ds,.25),p50=pct(ds,.5),p75=pct(ds,.75),mp=ps.length?ps.reduce((a,b)=>a+b,0)/ps.length:0;
+  h+=`${n<10?'<div class="card warn">Faqat '+n+' ta bitim topildi, xulosa ishonchsiz. Koʻproq maʼlumot yuklang.</div>':''}
+  <div class="kpis"><div class="kpi"><div class="ic">${ico('lot')}</div><div><small>Topilgan bitimlar</small><b>${n}</b></div></div>
+   <div class="kpi"><div class="ic ok">${ico('money')}</div><div><small>Oʻrtacha chegirma (median)</small><b>${p50.toFixed(1)}%</b><div class="dl mut">boshlangʻich narxdan</div></div></div>
+   <div class="kpi"><div class="ic warn">${ico('cart')}</div><div><small>Oʻrtacha ishtirokchilar</small><b>${ps.length?mp.toFixed(1):'—'}</b></div></div>
+   <div class="kpi"><div class="ic ${ps.length&&solo/ps.length>.4?'bad':''}">${ico('qqs')}</div><div><small>Raqobatsiz bitimlar</small><b>${ps.length?Math.round(solo/ps.length*100)+'%':'—'}</b><div class="dl mut">1 ishtirokchi</div></div></div></div>
+  <div class="g2"><div class="card"><h2>Chegirma taqsimoti</h2>${histo(rows)}<div class="note">Gʻolib narx boshlangʻich narxdan necha foiz past boʻlgani.</div></div>
+   <div class="card"><h2>Narx maslahati</h2><div class="f"><input id="l_st" type="number" placeholder="Boshlangʻich narx (soʻm)" value="${esc(f.st)}"><input id="l_co" type="number" placeholder="Tan narxingiz (soʻm)" value="${esc(f.co)}"><button class="p w" data-a="lotfind">Hisoblash</button></div>
+   ${num(f.st)>0?[['Xavfsiz',p25,'kam chegirma, yutish qiyinroq'],['Oʻrtacha',p50,'odatdagi gʻolib narx'],['Agressiv',p75,'yutish ehtimoli yuqoriroq']].map(o=>{const bid=f.st*(1-o[1]/100),mg=num(f.co)>0?(bid-f.co)/bid*100:null;return`<div class="item"><div style="min-width:0"><b>${o[0]}</b><br><span class="mut">${o[1].toFixed(1)}% chegirma · ${o[2]}</span></div><div style="text-align:right;white-space:nowrap"><b>${fmt(bid)}</b>${mg!=null?`<br><span class="${mg>=10?'ok':mg>=0?'warn':'bad'}">foyda ${mg.toFixed(1)}%</span>`:''}</div></div>`}).join(''):'<div class="note">Boshlangʻich narxni kiriting, panel oldingi shunga oʻxshash lotlar boʻyicha narx oraligʻini koʻrsatadi.</div>'}
+   <div class="note">Bu tarixiy statistika, gʻalaba kafolati emas. Qaror sizda.</div></div></div>
+  <div class="g2e"><div class="card"><h2>Koʻp yutganlar</h2>${topBy(rows,'w').map(x=>`<div class="item"><span>${esc(x.k)} <span class="mut">(${x.n} ta)</span></span><b>${fmt(x.sum)}</b></div>`).join('')||'<span class="mut">—</span>'}</div>
+   <div class="card"><h2>Koʻp xarid qilganlar</h2>${topBy(rows,'c').map(x=>`<div class="item"><span>${esc(x.k)} <span class="mut">(${x.n} ta)</span></span><b>${fmt(x.sum)}</b></div>`).join('')||'<span class="mut">—</span>'}</div></div>
+  <div class="card"><h2>Soʻnggi bitimlar</h2>${rows.slice().sort((a,b)=>(b.dt||'').localeCompare(a.dt||'')).slice(0,15).map(x=>`<div class="item" style="align-items:flex-start"><div style="min-width:0"><b style="word-break:break-word">${esc(x.t.slice(0,90))}</b><br><span class="mut">${x.dt||''} · ${esc((x.c||'').slice(0,40))}${x.p!=null?' · '+x.p+' ishtirokchi':''}</span></div><div style="text-align:right;white-space:nowrap"><b>${fmt(x.d)}</b><br><span class="${discOf(x)>=0?'ok':'bad'}">${discOf(x).toFixed(1)}%</span></div></div>`).join('')}</div>`;
+  return h;
+};
 function dlRow(x,ctl){
   const n=daysLeft(x.date),cls=x.done?'mut':n<0?'bad':n<=5?'warn':'ok';
   const txt=x.done?'bajarildi':n<0?(-n)+' kun oʻtgan':n===0?'bugun':n+' kun qoldi';
@@ -632,14 +731,87 @@ function dlRow(x,ctl){
   <div style="text-align:right" class="${cls}">${txt}${ctl?`<br><button class="s" data-a="donedl" data-id="${x.id}">✓</button> <button class="s" data-a="deldl" data-id="${x.id}">✕</button>`:''}</div></div>`;
 }
 
+/* ---- Didox (robot yuborgan hujjatlar) ---- */
+const dxSana=x=>normDate(x.sana)||'';
+const dxSum=x=>+x.jami||+x.summa||0;
+const dxKir=x=>x.yon!=='chiqim';
+function dxFilter(){return S.df||(S.df={co:'',yon:'',tur:'',q:'',oy:'1'})}
+function dxCos(){const m={};S.didox.docs.forEach(x=>{if(x.co)m[x.co]=(m[x.co]||0)+1});return Object.keys(m).sort()}
+function dxTurlar(){const m={};S.didox.docs.forEach(x=>{const t=(x.tur||'').trim();if(t)m[t]=1});return Object.keys(m).sort()}
+function dxRows(){
+  const f=dxFilter(),q=(f.q||'').toLowerCase();
+  return S.didox.docs.filter(x=>
+    (!f.co||x.co===f.co)&&
+    (!f.yon||(f.yon==='kirim')===dxKir(x))&&
+    (!f.tur||(x.tur||'')===f.tur)&&
+    (f.oy!=='1'||dxSana(x).startsWith(S.month))&&
+    (!q||((x.raqam||'')+' '+(x.kim||'')+' '+(x.stir||'')+' '+(x.tur||'')).toLowerCase().includes(q))
+  ).sort((a,b)=>(dxSana(b)||'').localeCompare(dxSana(a)||''));
+}
+function dxTov(rows){
+  const k={};rows.forEach(x=>{k[(x.co||'')+'|'+(x.raqam||'')]=1});
+  return S.didox.tov.filter(t=>k[(t.co||'')+'|'+(t.hujjat||'')]);
+}
+function dxBoshHtml(){
+  const all=S.didox.docs;if(!all.length)return'';
+  const oy=all.filter(x=>dxSana(x).startsWith(S.month));
+  const kir=oy.filter(dxKir),chi=oy.filter(x=>!dxKir(x)),kut=all.filter(x=>x.imzo);
+  const sm=a=>a.reduce((t,x)=>t+dxSum(x),0);
+  return`<div class="card"><h2>Didox · ${S.month}</h2><div class="row" style="gap:18px;flex-wrap:wrap">
+   <span>Kiruvchi: <b>${kir.length}</b> <span class="mut">${fmt(sm(kir))}</span></span>
+   <span>Chiquvchi: <b>${chi.length}</b> <span class="mut">${fmt(sm(chi))}</span></span>
+   <span class="${kut.length?'warn':'mut'}">Imzo kutmoqda: <b>${kut.length}</b></span>
+   <button class="s" data-t="didox">Ochish</button></div></div>`;
+}
+V.didox=function(){
+  const f=dxFilter(),all=S.didox.docs,rows=dxRows(),tov=dxTov(rows),cos=dxCos();
+  const kir=rows.filter(dxKir),chi=rows.filter(x=>!dxKir(x)),kut=all.filter(x=>x.imzo);
+  const sm=a=>a.reduce((t,x)=>t+dxSum(x),0),oxir=S.didox.vaqt?new Date(S.didox.vaqt).toLocaleString('ru-RU'):'';
+  if(!all.length)return`<div class="card"><h2>Didox</h2><span class="mut">Hali hujjat kelmadi. AL-BIRJACHIM Ishchi dasturi Didoxdan oʻqib, shu panelga yuboradi. Ishchi dasturida bulutga ulanganini tekshiring.</span></div>`;
+  const kp=(ic,cls,lab,val,dt)=>`<div class="kpi"><div class="ic ${cls}">${ico(ic)}</div><div><small>${lab}</small><b>${val}</b><div class="dl mut">${dt||''}</div></div></div>`;
+  return`<div class="kpis">
+   ${kp('up','ok','Kiruvchi hujjat',kir.length,fmt(sm(kir))+' soʻm')}
+   ${kp('cart','warn','Chiquvchi hujjat',chi.length,fmt(sm(chi))+' soʻm')}
+   ${kp('didox','',"Tovar qatori",tov.length,'')}
+   ${kp('qqs',kut.length?'bad':'ok','Imzo kutmoqda',kut.length,'hamma oylar')}</div>
+  <div class="card"><h2>Saralash</h2><div class="f">
+   <select id="dx_co"><option value="">Hamma korxona</option>${cos.map(c=>`<option ${f.co===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
+   <select id="dx_yon"><option value="">Kiruvchi + chiquvchi</option><option value="kirim" ${f.yon==='kirim'?'selected':''}>Faqat kiruvchi</option><option value="chiqim" ${f.yon==='chiqim'?'selected':''}>Faqat chiquvchi</option></select>
+   <select id="dx_tur"><option value="">Hamma turi</option>${dxTurlar().map(t=>`<option ${f.tur===t?'selected':''}>${esc(t)}</option>`).join('')}</select>
+   <select id="dx_oy"><option value="1" ${f.oy==='1'?'selected':''}>Faqat ${S.month}</option><option value="0" ${f.oy==='0'?'selected':''}>Hamma vaqt</option></select>
+   <input id="dx_q" class="w" placeholder="Qidirish: raqam, kontragent, STIR" value="${esc(f.q||'')}">
+   <button class="p" data-a="dxfind">Koʻrsatish</button><button data-a="dxxlsx">Excel (hujjat + tovar)</button></div>
+   <div class="note">Robot oxirgi marta yuborgan: ${esc(oxir||'—')}. Hujjatlar faqat robot orqali yangilanadi, bu yerdan oʻchirilmaydi.</div></div>
+  ${kut.length?`<div class="card"><h2>Imzo kutayotganlar (${kut.length})</h2>${kut.slice(0,30).map(x=>`<div class="item"><div style="min-width:0"><b>${esc(x.raqam||'—')}</b> <span class="tag">${esc((x.tur||'').slice(0,28))}</span><br><span class="mut">${esc(x.co||'')} · ${dxSana(x)} · ${esc((x.kim||'').slice(0,40))}</span></div>
+   <div style="text-align:right;white-space:nowrap"><b>${fmt(dxSum(x))}</b>${x.havola?`<br><a href="${esc(x.havola)}" target="_blank" rel="noopener">Didoxda ochish</a>`:''}</div></div>`).join('')}
+   <div class="note">Imzolash Didox saytida yoki Ishchi dasturining boti orqali (<b>/imzo</b>) amalga oshiriladi. Bu panel faqat koʻrsatadi.</div></div>`:''}
+  <div class="card"><h2>Hujjatlar (${rows.length})</h2>${rows.slice(0,300).map(x=>`<div class="item" style="align-items:flex-start"><div style="min-width:0">
+   <b>${esc(x.raqam||'—')}</b> <span class="tag">${dxKir(x)?'kirim':'chiqim'}</span>${x.imzo?' <span class="warn">imzo kutmoqda</span>':''}<br>
+   <span class="mut">${dxSana(x)} · ${esc((x.tur||'').slice(0,34))} · ${esc((x.kim||'').slice(0,46))}${x.stir?' · '+esc(x.stir):''}</span></div>
+   <div style="text-align:right;white-space:nowrap"><b>${fmt(dxSum(x))}</b>${+x.qqs?`<br><span class="mut">QQS ${fmt(+x.qqs)}</span>`:''}${x.havola?`<br><a href="${esc(x.havola)}" target="_blank" rel="noopener">ochish</a>`:''}</div></div>`).join('')||'<span class="mut">Bu shartlarga mos hujjat yoʻq</span>'}
+   ${rows.length>300?'<div class="note">Dastlabki 300 tasi koʻrsatilgan.</div>':''}</div>
+  ${tov.length?`<div class="card"><h2>Tovarlar (${tov.length})</h2>${tov.slice(0,120).map(t=>`<div class="item" style="align-items:flex-start"><div style="min-width:0"><b style="word-break:break-word">${esc(String(t.tovar||'').slice(0,80))}</b><br>
+   <span class="mut">${esc(t.hujjat||'')} · ${fmt(num(t.miqdor)||0)} ${esc(t.birlik||'')} × ${fmt(num(t.narx)||0)}${t.ikpu?' · IKPU '+esc(String(t.ikpu).slice(0,17)):''}</span></div>
+   <div style="text-align:right;white-space:nowrap"><b>${fmt(num(t.jami)||num(t.summa)||0)}</b></div></div>`).join('')}
+   ${tov.length>120?'<div class="note">Dastlabki 120 tasi koʻrsatilgan, Excelda hammasi bor.</div>':''}</div>`:''}
+  <div class="card"><h2>Buxgalteriyaga oʻtkazish</h2>
+   <div class="note">Saralangan hujjatlar <b>${esc(S.co)}</b> korxonasining “Hujjat” boʻlimiga koʻchiriladi: kiruvchi — xarid, chiquvchi — sotuv. Shundan keyin bank bilan solishtirish va QQS hisobiga tushadi. Takrorlar qoʻshilmaydi.</div>
+   <div class="row" style="margin-top:10px"><button class="p" data-a="dx2doc">${rows.length} ta hujjatni “${esc(S.co)}” ga koʻchirish</button></div></div>`;
+};
+
 /* ---- yordamchi ---- */
 function answer(q){
   q=q.toLowerCase().replace(/[ʻʼ’`']/g,'');const d=D(),s=stats(d,S.month),r=reconcile(d);
   const has=(...w)=>w.some(x=>q.includes(x));
+  if(has('didox')){
+    const all=S.didox.docs;if(!all.length)return TEACH.didox;
+    const oy=all.filter(x=>dxSana(x).startsWith(S.month)),kir=oy.filter(dxKir),chi=oy.filter(x=>!dxKir(x)),kut=all.filter(x=>x.imzo);
+    const sm=a=>a.reduce((t,x)=>t+dxSum(x),0);
+    return`${S.month} uchun Didox: kiruvchi ${kir.length} ta (${fmt(sm(kir))} soʻm), chiquvchi ${chi.length} ta (${fmt(sm(chi))} soʻm).\nImzo kutmoqda: ${kut.length} ta.\nBatafsil “Didox” boʻlimida.`}
   if(has('nega','sabab','tushuntir','muammo')){const ck=checks(d);return ck.length?ck.slice(0,4).map(x=>`• ${x.t.replace(/<[^>]+>/g,'')}\n  Nega: ${x.w}\n  Nima qilish: ${x.f}`).join('\n\n'):'Hozir tekshiruvda muammo topilmadi.'}
   if(has('namuna','shablon','dalolatnoma','ustav','bayonnoma','buyruq','ishonchnoma','shartnoma'))return'“Namuna” boʻlimida shablonni tanlang, maydonlarni toʻldiring va “Hosil qilish”ni bosing. Natijani chop etish/PDF, Word yoki arxivga saqlash mumkin. Tayyor fayllaringizni “Arxiv” boʻlimiga yuklang.';
-  if(has('orgat','qanday','nima','1c','didox','osv')){
-    if(has('1c','osv'))return TEACH.osv;if(has('didox'))return TEACH.didox;if(has('bank','fayl','yukla'))return TEACH.bank;if(has('aylanma'))return TEACH.aylanma;if(has('qqs','soliq'))return taxOf(d).mode==='qqs'?TEACH.qqs:TEACH.aylanma;
+  if(has('orgat','qanday','nima','1c','osv')){
+    if(has('1c','osv'))return TEACH.osv;if(has('bank','fayl','yukla'))return TEACH.bank;if(has('aylanma'))return TEACH.aylanma;if(has('qqs','soliq'))return taxOf(d).mode==='qqs'?TEACH.qqs:TEACH.aylanma;
     return'Nimani oʻrgatay? Yozing: “qqs”, “aylanma soliq”, “bank fayli”, “1c hisobot”, “didox”.';}
   if(has('qqs','soliq','aylanma'))return s.mode==='qqs'?`${S.month} uchun: sotuvdan QQS ${fmt(s.outVat)}, xariddan ${fmt(s.inVat)}. Toʻlanadigan QQS: ${fmt(s.pay)} soʻm.`:`${S.month} uchun aylanma ${fmt(s.sales)} soʻm, stavka ${s.rate}%. Aylanma soliq: ${fmt(s.turn)} soʻm (taxminiy).`;
   if(has('farq','bank','solishtir')){const b=r.rows.filter(x=>x.st!=='ok');return b.length||r.extra.length?`${b.length} ta hujjatda muammo, ${r.extra.length} ta bank harakati hujjatsiz.\n`+b.slice(0,5).map(x=>`• ${x.doc.no||'—'}: ${x.st==='diff'?'farq '+fmt(x.diff):'toʻlov topilmadi'}`).join('\n'):'Hammasi mos.'}
@@ -647,7 +819,7 @@ function answer(q){
   if(has('qarz','tolanmagan','kim')){const db=debts(d),f=a=>a.slice(0,5).map(x=>`• ${x.party}: ${fmt(x.sum)}`).join('\n')||'—';return`Mijozlar sizga qarz (bank tasdiqlamagan):\n${f(db.rec)}\n\nSiz taʼminotchilarga:\n${f(db.pay)}`}
   if(has('xarid','xarajat','chiqim'))return`${S.month} xarid: ${fmt(s.buys)} soʻm.`;
   if(has('ishla','foyda','daromad','sotuv','savdo'))return`${S.month} sotuv: ${fmt(s.sales)}, xarid: ${fmt(s.buys)}. Farq: ${fmt(s.profit)} soʻm (${s.n} ta hujjat).`;
-  return'Tushunmadim. Soʻrang: sotuv, xarid, QQS, bank bilan farq, qarz yoki muddatlar.';
+  return'Tushunmadim. Soʻrang: sotuv, xarid, QQS, bank bilan farq, qarz, Didox yoki muddatlar.';
 }
 
 /* ---- amallar ---- */
@@ -703,6 +875,50 @@ const A={
   clr(){if(confirm(S.co+' maʼlumotini oʻchirasizmi? (arxiv fayllari bulutda qoladi)')){const t=D().tax,r=D().rek;S.cos[S.co]=blank();D().tax=t;if(r)D().rek=r}},
   chip(e){const q=e.dataset.q;D().chat.push({r:'u',t:q},{r:'a',t:answer(q)})},
   mapcancel(){PEND=null},
+  lotclear(){if(confirm('Yuklangan hamma bitim oʻchirilsinmi?')){DEALS=[];try{localStorage.setItem(DKEY,'[]')}catch(e){}}},
+  lotcancel(){LOTPEND=null},
+  lotfind(){S.lf={kw:$('l_kw')?$('l_kw').value:'',per:$('l_per')?$('l_per').value:'12',cu:$('l_cu')?$('l_cu').value:'',st:$('l_st')?$('l_st').value:(S.lf&&S.lf.st)||'',co:$('l_co')?$('l_co').value:(S.lf&&S.lf.co)||''}},
+  lotload(){
+    const m={};LFIELDS.forEach(fl=>{m[fl[0]]=+$('lm_'+fl[0]).value});
+    if(m.start<0||m.deal<0){alert('Boshlangʻich va yakuniy narx ustunlarini tanlang');return 'norender'}
+    const seen={};DEALS.forEach(x=>{seen[x.n+'|'+x.s+'|'+x.d]=1});let add=0,skip=0,bad=0;
+    LOTPEND.rows.forEach(r=>{
+      const s=num(r[m.start]),d=num(r[m.deal]);if(!(s>0&&d>0)){bad++;return}
+      if(m.cur>=0){const c=String(r[m.cur]||'').trim();if(c&&!/^(uzs|sum|soʻm|som|сум)/i.test(c)){bad++;return}}
+      const o={n:m.no>=0?String(r[m.no]):'',t:m.title>=0?String(r[m.title]||''):'',c:m.cust>=0?String(r[m.cust]||''):'',s,d,
+        p:m.part>=0&&r[m.part]!==''&&!isNaN(num(r[m.part]))?num(r[m.part]):null,dt:m.date>=0?normDate(r[m.date]):null,w:m.win>=0?String(r[m.win]||''):''};
+      const k=o.n+'|'+o.s+'|'+o.d;if(seen[k]){skip++;return}seen[k]=1;DEALS.push(o);add++;
+    });
+    if(DEALS.length>15000){DEALS=DEALS.slice(-15000);alert('Faqat soʻnggi 15 000 ta bitim saqlandi')}
+    try{localStorage.setItem(DKEY,JSON.stringify(DEALS))}catch(e){alert('Brauzer xotirasi toʻldi. Kamroq bitim yuklang.')}
+    LOTPEND=null;alert(add+' ta bitim qoʻshildi'+(skip?', '+skip+' ta takror oʻtkazildi':'')+(bad?', '+bad+' ta qator yaroqsiz (narx yoʻq yoki boshqa valyuta)':''));
+  },
+
+  dxfind(){const g=id=>{const e=$(id);return e?e.value:''};
+    S.df={co:g('dx_co'),yon:g('dx_yon'),tur:g('dx_tur'),q:g('dx_q'),oy:g('dx_oy')||'1'}},
+  dxxlsx(){
+    if(!window.XLSX){alert('Excel kutubxonasi yuklanmadi (internet kerak)');return 'norender'}
+    const rows=dxRows(),tov=dxTov(rows),wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Korxona','Sana','Yoʻnalish','Turi','Raqam','Kontragent','STIR','QQSsiz summa','QQS','Jami','Imzo kutmoqda']]
+      .concat(rows.map(x=>[x.co||'',dxSana(x),dxKir(x)?'kirim':'chiqim',x.tur||'',x.raqam||'',x.kim||'',x.stir||'',num(x.summa)||0,num(x.qqs)||0,dxSum(x),x.imzo?'ha':'']))),'Hujjatlar');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Korxona','Hujjat','Sana','Kontragent','STIR','Tovar','IKPU','Birlik','Miqdor','Narx','Summa','QQS','QQS summa','Jami']]
+      .concat(tov.map(t=>[t.co||'',t.hujjat||'',normDate(t.sana)||'',t.kim||'',t.stir||'',t.tovar||'',t.ikpu||'',t.birlik||'',num(t.miqdor)||0,num(t.narx)||0,num(t.summa)||0,t.qqs||'',num(t.qqssumma)||0,num(t.jami)||0]))),'Tovarlar');
+    XLSX.writeFile(wb,'didox_'+(dxFilter().co||'hammasi').replace(/\s+/g,'_')+'_'+(dxFilter().oy==='1'?S.month:'hamma')+'.xlsx');return 'norender';
+  },
+  dx2doc(){
+    const rows=dxRows();if(!rows.length){alert('Koʻchiradigan hujjat yoʻq');return 'norender'}
+    if(!confirm(rows.length+' ta Didox hujjati “'+S.co+'” korxonasiga koʻchirilsinmi?'))return 'norender';
+    const d=D();let n=0,skip=0;
+    rows.forEach(x=>{
+      const date=dxSana(x);if(!date)return;
+      const sum=dxSum(x);if(!sum)return;
+      const type=dxKir(x)?'xarid':'sotuv',no=String(x.raqam||'').trim(),party=String(x.kim||'').trim();
+      if(d.docs.some(y=>y.date===date&&y.sum===sum&&y.no===no&&y.type===type)){skip++;return}
+      d.docs.push({id:uid(),date,no,party,type,sum,vat:(num(x.qqs)||0)>0});n++;
+    });
+    alert(n+' ta hujjat qoʻshildi'+(skip?', '+skip+' ta takror oʻtkazildi':''));
+  },
+
   upload(){
     if(!S.sess){alert('Avval Bosh sahifada bulutga kiring');return 'norender'}
     const fs=Array.from($('ar_file').files||[]);if(!fs.length){alert('Fayl tanlang');return 'norender'}
@@ -729,7 +945,7 @@ const A={
     uploadFile(f,{cat:OUT.cat,title:OUT.title+' · '+today()}).then(()=>{save();alert('Arxivga saqlandi')}).catch(e=>alert(e.message));return 'norender'},
 
   cloudin(){
-    const url=$('c_url').value.trim().replace(/\/+$/,''),key=$('c_key').value.trim(),em=$('c_em').value.trim(),pw=$('c_pw').value;
+    const url=$('c_url').value.trim().replace(/\/+$/,''),key=$('c_key').value.replace(/\s+/g,''),em=$('c_em').value.trim(),pw=$('c_pw').value;
     if(S.sess&&!pw&&url===S.cfg.url&&key===S.cfg.key&&em===S.cfg.email){syncAll(true);return 'norender'}
     if(!/^https:\/\//.test(url)||!key||!em||!pw){alert('URL, kalit, email va parolni toʻldiring');return 'norender'}
     S.cfg={url,key,email:em};
@@ -771,6 +987,93 @@ const A={
   }
 };
 
+/* ---- Provodka: bank harakatlari -> Dt/Kt (taklif) ---- */
+const PV_DEF=[
+ {kw:'komissiya,xizmat haqi,bank xizmati,комисс',dir:'out',dt:'9430',kt:'5110',nm:'Bank komissiyasi'},
+ {kw:'soliq,qqs,budjet,ндс,налог,бюджет',dir:'out',dt:'6410',kt:'5110',nm:'Soliq / budjet'},
+ {kw:'ish haqi,oylik,зарплат,заработн',dir:'out',dt:'6710',kt:'5110',nm:'Ish haqi'},
+ {kw:'inkassa,kassadan,взнос наличн',dir:'in',dt:'5110',kt:'5010',nm:'Kassadan bankka'},
+ {kw:'kassaga,naqd pul olish,снятие наличн',dir:'out',dt:'5010',kt:'5110',nm:'Bankdan kassaga'},
+ {kw:'',dir:'in',dt:'5110',kt:'4010',nm:'Xaridordan tushum'},
+ {kw:'',dir:'out',dt:'6010',kt:'5110',nm:'Taʼminotchiga toʻlov'}
+];
+const PV_OK=/^\d{4}(\.\d+)?$/;
+function pvRules(){const d=D();if(!d.prules)d.prules=JSON.parse(JSON.stringify(PV_DEF));return d.prules}
+function pvCalc(d,m){
+  const R=pvRules(),rec=reconcile(d),docOf={};
+  rec.rows.forEach(x=>{if(x.b)docOf[x.b.id]=x.doc});
+  return d.bank.filter(b=>(b.date||'').startsWith(m)).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(b=>{
+    const low=(b.desc||'').toLowerCase(),doc=docOf[b.id];
+    let dt='',kt='',nm='',src='none';
+    if(b.pdt&&b.pkt){dt=b.pdt;kt=b.pkt;nm='Qoʻlda kiritilgan';src='manual'}
+    else{
+      let r=R.find(x=>x.kw&&x.dir===b.dir&&x.kw.split(',').some(k=>k.trim()&&low.includes(k.trim().toLowerCase())));
+      if(r)src='rule';
+      else{r=R.find(x=>!x.kw&&x.dir===b.dir);if(r)src=doc?'doc':'def'}
+      if(r){dt=r.dt;kt=r.kt;nm=doc&&src==='doc'?(b.dir==='in'?'Hujjat boʻyicha tushum':'Hujjat boʻyicha toʻlov'):r.nm}
+    }
+    let st='ok',why='';
+    if(!dt||!kt){st='bad';why='hisob yoʻq'}
+    else if(!PV_OK.test(dt)||!PV_OK.test(kt)){st='bad';why='hisob raqami notoʻgʻri'}
+    else if(dt===kt){st='bad';why='Dt va Kt bir xil'}
+    else if(src==='def'){st='warn';why='tekshiring'}
+    return{b,doc,dt,kt,nm,src,st,why,sum:b.sum||0};
+  });
+}
+function pvTurn(rows){
+  const m={};let td=0,tk=0;
+  rows.forEach(x=>{if(x.st==='bad')return;
+    (m[x.dt]=m[x.dt]||{a:x.dt,d:0,k:0}).d+=x.sum;(m[x.kt]=m[x.kt]||{a:x.kt,d:0,k:0}).k+=x.sum;td+=x.sum;tk+=x.sum});
+  return{list:Object.values(m).sort((a,b)=>a.a.localeCompare(b.a)),td,tk};
+}
+function pvAoa(rows){
+  return[['Sana','Izoh','Kontragent','Dt','Kt','Summa','Asos']].concat(rows.filter(x=>x.st!=='bad').map(x=>[x.b.date,x.b.desc||'',x.doc?x.doc.party||'':'',x.dt,x.kt,x.sum,x.nm]));
+}
+V.prov=function(){
+  const d=D(),rows=pvCalc(d,S.month),T=pvTurn(rows),R=pvRules();
+  const bad=rows.filter(x=>x.st==='bad').length,warn=rows.filter(x=>x.st==='warn').length;
+  const stl={ok:['ok','ok'],warn:['taxmin','warn'],bad:['xato','bad']};
+  const eq=Math.round(T.td)===Math.round(T.tk);
+  const head=`<div class="card"><h2>Bank provodkalari · ${esc(S.co)} · ${S.month}</h2>
+   ${rows.length?`<div class="row" style="gap:14px;flex-wrap:wrap"><span>Harakat: <b>${rows.length}</b></span><span class="ok">Tayyor: <b>${rows.length-bad-warn}</b></span><span class="warn">Tekshirish: <b>${warn}</b></span><span class="bad">Xato: <b>${bad}</b></span><span class="${eq?'ok':'bad'}">Dt ${fmt(T.td)} ${eq?'=':'≠'} Kt ${fmt(T.tk)}</span></div>
+   <div class="row" style="margin-top:10px"><button class="p" data-a="pvxlsx">Excel (1C uchun)</button><button data-a="pvcopy">Nusxalash</button></div>`
+   :'<span class="mut">Bu oy uchun bank harakati yoʻq. “Bank” boʻlimida koʻchirmani yuklang.</span>'}
+   <div class="note">Bu <b>taklif</b>: provodkani 1C’ga siz tekshirib kiritasiz. Hisob raqamlari standart rejadan olingan, oʻzingizning 1C’dagiga mos qilib pastdagi qoidalarda oʻzgartiring.</div></div>`;
+  const list=rows.length?`<div class="card"><h2>Harakatlar</h2>${rows.map(x=>`<div class="item" style="flex-wrap:wrap"><div style="min-width:0"><b>${x.b.date}</b> ${x.b.dir==='in'?'<span class="ok">kirim</span>':'chiqim'} · ${fmt(x.sum)}<br><span class="mut">${esc((x.b.desc||'').slice(0,70))}${x.doc?' · '+esc(x.doc.party||x.doc.no||''):''}</span></div>
+    <div style="text-align:right"><b>${x.dt&&x.kt?'Dt '+esc(x.dt)+' / Kt '+esc(x.kt):'—'}</b><br><span class="${stl[x.st][1]}">${stl[x.st][0]}${x.why?' · '+x.why:''}</span><br>
+    <button class="s" data-a="pvedit" data-id="${x.b.id}">Oʻzgartirish</button>${x.src==='manual'?` <button class="s" data-a="pvundo" data-id="${x.b.id}">↺</button>`:''}</div></div>`).join('')}</div>`:'';
+  const turn=rows.length?`<div class="card"><h2>Hisoblar aylanmasi</h2>${T.list.map(a=>`<div class="item"><div><b>${esc(a.a)}</b></div><div style="text-align:right">Dt ${fmt(a.d)} · Kt ${fmt(a.k)}</div></div>`).join('')||'<span class="mut">—</span>'}</div>`:'';
+  const rules=`<details class="card"><summary style="cursor:pointer;font-weight:700">Qoidalar (${R.length}) — kalit soʻz → hisoblar</summary>
+   <div class="note">Izohda kalit soʻz topilsa, shu qoida ishlaydi. Kalit soʻzi boʻsh qoida — kirim/chiqim uchun umumiy. Vergul bilan bir nechta soʻz yozing.</div>
+   ${R.map((r,i)=>`<div class="item"><div style="min-width:0"><b>${esc(r.nm)}</b> <span class="mut">${r.dir==='in'?'kirim':'chiqim'}</span><br><span class="mut">${r.kw?esc(r.kw):'(umumiy)'}</span></div><div style="text-align:right">Dt ${esc(r.dt)} / Kt ${esc(r.kt)}<br><button class="s" data-a="pvdelrule" data-i="${i}">✕</button></div></div>`).join('')}
+   <div class="f" style="margin-top:10px"><input id="pr_nm" placeholder="Nomi (masalan: Ijara)"><input id="pr_kw" placeholder="Kalit soʻzlar (ijara, arenda)"><select id="pr_dir"><option value="out">chiqim</option><option value="in">kirim</option></select><input id="pr_dt" placeholder="Dt (4 raqam)" inputmode="numeric"><input id="pr_kt" placeholder="Kt (4 raqam)" inputmode="numeric"><button class="p w" data-a="pvaddrule">Qoida qoʻshish</button></div>
+   <button class="s" data-a="pvreset">Standart qoidalarga qaytarish</button></details>`;
+  return head+list+turn+rules;
+};
+Object.assign(A,{
+  pvedit(e){const b=D().bank.find(x=>x.id===e.dataset.id);if(!b)return 'norender';
+    const cur=(b.pdt&&b.pkt)?b.pdt+' '+b.pkt:'';
+    const v=prompt('Dt va Kt hisob raqamlarini yozing (masalan: 6010 5110)',cur);if(v===null)return 'norender';
+    const m=v.trim().split(/[\s\/,;\-]+/);if(m.length<2||!PV_OK.test(m[0])||!PV_OK.test(m[1])){alert('Format: ikkita hisob raqami, masalan 6010 5110');return 'norender'}
+    b.pdt=m[0];b.pkt=m[1]},
+  pvundo(e){const b=D().bank.find(x=>x.id===e.dataset.id);if(b){delete b.pdt;delete b.pkt}},
+  pvaddrule(){const nm=$('pr_nm').value.trim(),kw=$('pr_kw').value.trim(),dir=$('pr_dir').value,dt=$('pr_dt').value.trim(),kt=$('pr_kt').value.trim();
+    if(!nm||!kw)return alert('Nomi va kalit soʻzni kiriting');
+    if(!PV_OK.test(dt)||!PV_OK.test(kt))return alert('Dt va Kt — 4 xonali hisob raqami (masalan 6010)');
+    pvRules().unshift({kw,dir,dt,kt,nm})},
+  pvdelrule(e){pvRules().splice(+e.dataset.i,1)},
+  pvreset(){if(confirm('Qoidalar standartga qaytarilsinmi?'))D().prules=null},
+  pvcopy(){const rows=pvCalc(D(),S.month),t=pvAoa(rows).map(r=>r.join('\t')).join('\n');
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>alert('Nusxalandi. Excel yoki 1C’ga qoʻying.'),()=>alert('Nusxalab boʻlmadi'));
+    else alert('Brauzer nusxalashga ruxsat bermadi');
+    return 'norender'},
+  pvxlsx(){if(!window.XLSX){alert('Excel kutubxonasi yuklanmadi (internet kerak)');return 'norender'}
+    const rows=pvCalc(D(),S.month),T=pvTurn(rows),wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(pvAoa(rows)),'Provodka');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Hisob','Dt aylanma','Kt aylanma']].concat(T.list.map(a=>[a.a,a.d,a.k]))),'Aylanma');
+    XLSX.writeFile(wb,'provodka_'+S.co.replace(/\s+/g,'_')+'_'+S.month+'.xlsx');return 'norender'}
+});
+
 function render(){
   $('co').innerHTML=Object.keys(S.cos).map(c=>`<option ${c===S.co?'selected':''}>${c}</option>`).join('');
   $('mo').value=S.month;
@@ -783,10 +1086,11 @@ function render(){
   $('v').innerHTML=V[S.tab]();
   const c=$('chat');if(c)c.scrollTop=c.scrollHeight;
   const hq=$('h_q'),ht=$('h_t');if(hq&&ht){const hl=()=>{S.hq=hq.value;S.ht=ht.value;$('hlist').innerHTML=docList()};hq.oninput=hl;ht.onchange=hl}
+  const fl=$('f_lot');if(fl)fl.onchange=()=>{const f=fl.files[0];if(!f)return;readRows(f).then(rows=>{const head=rows[0].map(x=>String(x));LOTPEND={rows:rows.slice(1),head,map:detectLot(head)};render()}).catch(e=>alert(e.message))};
   const arf=$('ar_f');if(arf)arf.onchange=()=>{S.fc=arf.value;$('arlist').innerHTML=arList()};
   const sy=$('syn');if(sy)sy.textContent=S.sess?(busy?'⟳':'☁'):'';
   ['bank','doc'].forEach(k=>{const fi=$('f_'+k);if(fi)fi.onchange=()=>{const f=fi.files[0];if(!f)return;readRows(f).then(rows=>{PEND={kind:k,rows};render()}).catch(e=>alert(e.message))}});
-  const f=$('file');if(f)f.onchange=()=>{const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j.cos)throw 0;const oc=S.cfg,os=S.sess;S=j;S.cfg=oc||{};S.sess=os;S.hash={};S.lastPull=0;Object.keys(S.cos).forEach(c=>{S.cos[c].tax=S.cos[c].tax||Object.assign({},TAXDEF[c]||{mode:'qqs',rate:12});S.cos[c].files=S.cos[c].files||[]});save();render()}catch(e){alert('Fayl notoʻgʻri')}};r.readAsText(f.files[0])};
+  const f=$('file');if(f)f.onchange=()=>{const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j.cos)throw 0;const oc=S.cfg,os=S.sess;S=j;S.cfg=oc||{};S.sess=os;S.hash={};S.lastPull=0;S.didox=S.didox||{};S.didox.docs=S.didox.docs||[];S.didox.tov=S.didox.tov||[];Object.keys(S.cos).forEach(c=>{S.cos[c].tax=S.cos[c].tax||Object.assign({},TAXDEF[c]||{mode:'qqs',rate:12});S.cos[c].files=S.cos[c].files||[]});save();render()}catch(e){alert('Fayl notoʻgʻri')}};r.readAsText(f.files[0])};
 }
 document.addEventListener('click',e=>{
   if(e.target.closest&&e.target.closest('#thm')){S.theme=S.theme==='dark'?'light':'dark';save();render();return}
