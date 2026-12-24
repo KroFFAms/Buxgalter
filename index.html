@@ -741,13 +741,14 @@ const dxSana=x=>normDate(x.sana)||'';
 const dxSum=x=>num(x.jami)||num(x.summa)||0;
 const dxKir=x=>x.yon!=='chiqim';
 /* Didoxdan kelgan korxonalarni oʻzi tanib oladi: bor korxonaga STIRni qoʻyadi, yoʻgʻini yangi korxona qilib ochadi */
+const dxStir=x=>String(x.kstir||'').replace(/\D/g,'')||((String(x.co||'').match(/\d{9}|\d{14}/)||[])[0]||'');
 function dxKorxona(){
   const nrm=s=>String(s).toUpperCase().replace(/[ʻʼ’`'"«»“”]/g,'').replace(/\s+/g,' ').trim();
   const soz=s=>nrm(s).replace(/\d+/g,'').replace(/\b(MCHJ|MCHJ|OOO|ООО|МЧЖ|ЯТТ|YATT|YTT|XK|QK|AJ|АЖ|MAS|FE|QKX)\b/g,'').replace(/\s+/g,' ').trim();
   let yangi=0;
   const cos=()=>Object.keys(S.cos);
   [...new Set(S.didox.docs.map(x=>x.co).filter(Boolean))].forEach(co=>{
-    const raq=(String(co).match(/\d{14}|\d{9}/)||[])[0];if(!raq)return;
+    const raq=dxStir(S.didox.docs.find(x=>x.co===co)||{co});if(!raq)return;
     if(cos().some(c=>String(S.cos[c].stir||'')===raq))return;      // allaqachon bogʻlangan
     const qisqa=soz(co);
     let mos=cos().find(c=>!S.cos[c].stir&&(qisqa.includes(nrm(c))||nrm(c)===qisqa.split(' ').map(w=>w[0]||'').join('')));
@@ -767,7 +768,7 @@ function dxAvto(){
     const d=S.cos[c];d.docs=d.docs||[];
     const bor=new Set(d.docs.map(y=>y.date+'|'+y.sum+'|'+(y.no||'')+'|'+y.type));
     S.didox.docs.forEach(x=>{
-      if(((String(x.co||'').match(/\d{14}|\d{9}/)||[])[0]||'')!==st)return;
+      if(dxStir(x)!==st)return;
       const date=dxSana(x);if(!date)return;const sum=dxSum(x);if(!sum)return;
       const type=dxKir(x)?'xarid':'sotuv',no=String(x.raqam||'').trim();
       const k=date+'|'+sum+'|'+no+'|'+type;if(bor.has(k))return;
