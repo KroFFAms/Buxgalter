@@ -349,7 +349,7 @@ function syncSoon(){if(!S.cfg.url||!S.sess)return;clearTimeout(t0);t0=setTimeout
 async function syncAll(manual){
   if(busy||!S.cfg.url||!S.sess)return;busy=true;setSyn('⟳');
   try{
-    await syncPush();const n=await syncPull();dxAvto();S.last=Date.now();
+    await syncPush();const n=await syncPull();dxKorxona();dxAvto();S.last=Date.now();
     try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
     setSyn('☁ ✓');if(n||manual)render();
   }catch(e){setSyn('☁ xato');if(manual)alert('Sinxron xato: '+e.message)}
@@ -557,7 +557,7 @@ const cloudCard=()=>`<div class="card"><h2>Bulut (Supabase)</h2><div class="mut"
    <div class="note">Maʼlumot bulutga avtomatik yuboriladi va boshqa qurilmalardan olinadi.</div></div>`;
 const coCard=()=>`<div class="card"><h2>Korxonalar</h2>
    ${Object.keys(S.cos).map(c=>`<div class="item"><span>${esc(c)}${c===S.co?' <span class="tag">tanlangan</span>':''}</span><span class="f"><input class="co_stir" data-c="${esc(c)}" value="${esc(S.cos[c].stir||'')}" placeholder="Didox STIR" style="width:150px"><button class="s" data-a="coochir" data-c="${esc(c)}">✕</button></span></div>`).join('')}
-   <div class="f" style="margin-top:10px"><input id="co_yangi" placeholder="Yangi korxona nomi (masalan: SARMAT)"><button class="p" data-a="coqosh">Korxona qoʻshish</button></div>
+   <div class="f" style="margin-top:10px"><input id="co_yangi" placeholder="Yangi korxona nomi (masalan: SARMAT)"><button class="p" data-a="coqosh">Korxona qoʻshish</button><button data-a="codidox">Didoxdan olish</button></div>
    <div class="note">STIR yozilsa, shu korxonaning Didox hujjatlari har sinxronda oʻzi “Hujjat” boʻlimiga tushadi (sotuv/xarid, QQS hisobi shundan chiqadi).<br>Nomni Didoxdagi korxona nomi bilan bir xil yozsangiz qulay boʻladi. Oʻchirilganda shu korxonaning hujjat va bank maʼlumoti ham oʻchadi.</div></div>`;
 const dataCard=()=>`<div class="card"><h2>Maʼlumot</h2><div class="row">
     <button class="s" data-a="demo">Namuna maʼlumot</button><button class="s" data-a="exp">Zaxira (JSON)</button><button class="s" data-a="imp">Tiklash</button><button class="s" data-a="clr">Shu korxonani tozalash</button></div>
@@ -740,6 +740,25 @@ function dlRow(x,ctl){
 const dxSana=x=>normDate(x.sana)||'';
 const dxSum=x=>num(x.jami)||num(x.summa)||0;
 const dxKir=x=>x.yon!=='chiqim';
+/* Didoxdan kelgan korxonalarni oʻzi tanib oladi: bor korxonaga STIRni qoʻyadi, yoʻgʻini yangi korxona qilib ochadi */
+function dxKorxona(){
+  const nrm=s=>String(s).toUpperCase().replace(/[ʻʼ’`'"«»“”]/g,'').replace(/\s+/g,' ').trim();
+  const soz=s=>nrm(s).replace(/\d+/g,'').replace(/\b(MCHJ|MCHJ|OOO|ООО|МЧЖ|ЯТТ|YATT|YTT|XK|QK|AJ|АЖ|MAS|FE|QKX)\b/g,'').replace(/\s+/g,' ').trim();
+  let yangi=0;
+  const cos=()=>Object.keys(S.cos);
+  [...new Set(S.didox.docs.map(x=>x.co).filter(Boolean))].forEach(co=>{
+    const raq=(String(co).match(/\d{14}|\d{9}/)||[])[0];if(!raq)return;
+    if(cos().some(c=>String(S.cos[c].stir||'')===raq))return;      // allaqachon bogʻlangan
+    const qisqa=soz(co);
+    let mos=cos().find(c=>!S.cos[c].stir&&(qisqa.includes(nrm(c))||nrm(c)===qisqa.split(' ').map(w=>w[0]||'').join('')));
+    if(mos){S.cos[mos].stir=raq;return}
+    const nom=(qisqa||('Korxona '+raq)).slice(0,32).trim();
+    if(S.cos[nom])
+      {S.cos[nom].stir=S.cos[nom].stir||raq;return}
+    S.cos[nom]=blank();S.cos[nom].tax={mode:'qqs',rate:12};S.cos[nom].stir=raq;yangi++;
+  });
+  return yangi;
+}
 /* Didox hujjatlarini STIR boʻyicha korxonaga oʻzi koʻchiradi (Sozlama → Korxonalar) */
 function dxAvto(){
   let n=0;
@@ -748,7 +767,7 @@ function dxAvto(){
     const d=S.cos[c];d.docs=d.docs||[];
     const bor=new Set(d.docs.map(y=>y.date+'|'+y.sum+'|'+(y.no||'')+'|'+y.type));
     S.didox.docs.forEach(x=>{
-      if(!String(x.co||'').replace(/\D/g,'').includes(st))return;
+      if(((String(x.co||'').match(/\d{14}|\d{9}/)||[])[0]||'')!==st)return;
       const date=dxSana(x);if(!date)return;const sum=dxSum(x);if(!sum)return;
       const type=dxKir(x)?'xarid':'sotuv',no=String(x.raqam||'').trim();
       const k=date+'|'+sum+'|'+no+'|'+type;if(bor.has(k))return;
@@ -897,6 +916,11 @@ const A={
     if(!n)return alert('Korxona nomini yozing');
     if(S.cos[n])return alert('Bunday korxona bor');
     S.cos[n]=blank();S.cos[n].tax=Object.assign({},TAXDEF[n]||{mode:'qqs',rate:12});S.co=n;
+  },
+  codidox(){
+    if(!S.didox.docs.length)return alert('Hali Didox hujjati kelmadi')||'norender';
+    const y=dxKorxona(),n=dxAvto();
+    alert((y?y+' ta korxona qoʻshildi. ':'Yangi korxona topilmadi. ')+(n?n+' ta hujjat koʻchirildi.':'Yangi hujjat yoʻq.'));
   },
   coochir(e){
     const c=e.dataset.c;if(!S.cos[c])return 'norender';
