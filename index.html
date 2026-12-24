@@ -304,7 +304,9 @@ async function sb(path,opt){
   opt=opt||{};await ensureAuth();
   const r=await fetch(S.cfg.url+'/rest/v1/'+path,{method:opt.method||'GET',body:opt.body,headers:Object.assign({apikey:S.cfg.key,Authorization:'Bearer '+S.sess.at,'Content-Type':'application/json'},opt.headers||{})});
   if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,140));
-  return r.status===204?null:r.json();
+  if(r.status===204)return null;
+  const txt=await r.text();if(!txt)return null;
+  try{return JSON.parse(txt)}catch(e){return null}
 }
 const arrOf=(d,k)=>k==='doc'?d.docs:k==='bank'?d.bank:k==='file'?(d.files=d.files||[]):d.dl;
 const DXK={didox:'docs',dtov:'tov'};
