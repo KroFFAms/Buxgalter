@@ -555,6 +555,10 @@ const cloudCard=()=>`<div class="card"><h2>Bulut (Supabase)</h2><div class="mut"
    <input id="c_em" placeholder="Email" value="${esc(S.cfg.email||'')}"><input id="c_pw" type="password" placeholder="Parol">
    <button class="p" data-a="cloudin">Kirish va ulash</button><button data-a="cloudsync">Hozir sinxronlash</button>${S.sess?'<button class="s" data-a="cloudout">Chiqish</button>':''}</div>
    <div class="note">Maʼlumot bulutga avtomatik yuboriladi va boshqa qurilmalardan olinadi.</div></div>`;
+const coCard=()=>`<div class="card"><h2>Korxonalar</h2>
+   ${Object.keys(S.cos).map(c=>`<div class="item"><span>${esc(c)}${c===S.co?' <span class="tag">tanlangan</span>':''}</span><button class="s" data-a="coochir" data-c="${esc(c)}">✕</button></div>`).join('')}
+   <div class="f" style="margin-top:10px"><input id="co_yangi" placeholder="Yangi korxona nomi (masalan: SARMAT)"><button class="p" data-a="coqosh">Korxona qoʻshish</button></div>
+   <div class="note">Nomni Didoxdagi korxona nomi bilan bir xil yozsangiz qulay boʻladi. Oʻchirilganda shu korxonaning hujjat va bank maʼlumoti ham oʻchadi.</div></div>`;
 const dataCard=()=>`<div class="card"><h2>Maʼlumot</h2><div class="row">
     <button class="s" data-a="demo">Namuna maʼlumot</button><button class="s" data-a="exp">Zaxira (JSON)</button><button class="s" data-a="imp">Tiklash</button><button class="s" data-a="clr">Shu korxonani tozalash</button></div>
     <input id="file" type="file" accept=".json" hidden>
@@ -617,7 +621,7 @@ bosh(){
   <div class="g2e"><div class="card"><h2>Yaqin muddatlar</h2>${dl.length?dl.map(x=>dlRow(x,false)).join(''):'<span class="mut">Muddat yoʻq. “Muddat” boʻlimida qoʻshing.</span>'}</div>
    <div class="card"><h2>Tezkor amallar</h2><div class="qa"><button class="p" data-t="hujjat">+ Hujjat</button><button data-t="bank">Bank fayli</button><button data-t="namuna">Namuna yaratish</button><button data-a="xlsx">Excel hisobot</button></div></div></div>`;
 },
-sozlama(){return cloudCard()+dataCard()},
+sozlama(){return cloudCard()+coCard()+dataCard()},
 hujjat(){
   const d=D(),ed=S.editId&&d.docs.find(x=>x.id===S.editId);
   const v=ed||{date:today(),type:'sotuv',no:'',party:'',sum:'',vat:true};
@@ -871,6 +875,18 @@ const A={
   deldl(e){D().dl=D().dl.filter(x=>x.id!==e.dataset.id)},
   ask(){const q=$('q').value.trim();if(!q)return;D().chat.push({r:'u',t:q},{r:'a',t:answer(q)})},
   demo,
+  coqosh(){
+    const n=($('co_yangi').value||'').trim().slice(0,40);
+    if(!n)return alert('Korxona nomini yozing');
+    if(S.cos[n])return alert('Bunday korxona bor');
+    S.cos[n]=blank();S.cos[n].tax=Object.assign({},TAXDEF[n]||{mode:'qqs',rate:12});S.co=n;
+  },
+  coochir(e){
+    const c=e.dataset.c;if(!S.cos[c])return 'norender';
+    if(Object.keys(S.cos).length<2)return alert('Kamida bitta korxona qolishi kerak')||'norender';
+    if(!confirm(c+' korxonasi va uning hamma hujjat/bank maʼlumoti oʻchirilsinmi?'))return 'norender';
+    delete S.cos[c];if(S.co===c)S.co=Object.keys(S.cos)[0];
+  },
   exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.assign({},S,{sess:null,hash:{},lastPull:0}))],{type:'application/json'}));a.download='buxgalter-zaxira.json';a.click();return 'norender'},
   imp(){$('file').click();return 'norender'},
   clr(){if(confirm(S.co+' maʼlumotini oʻchirasizmi? (arxiv fayllari bulutda qoladi)')){const t=D().tax,r=D().rek;S.cos[S.co]=blank();D().tax=t;if(r)D().rek=r}},
