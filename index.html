@@ -847,6 +847,10 @@ V.didox=function(){
 function answer(q){
   q=q.toLowerCase().replace(/[ʻʼ’`']/g,'');const d=D(),s=stats(d,S.month),r=reconcile(d);
   const has=(...w)=>w.some(x=>q.includes(x));
+  if(has('salom','assalom','hayrli','xayrli','salomat'))return'Assalomu alaykum! Nima bilan yordam beray? Masalan: “sotuv qancha”, “QQS”, “bank bilan farq”, “kim qarzdor”, “Didox”, “muddatlar”.';
+  if(has('rahmat','raxmat','tashakkur'))return'Arzimaydi. Yana savol boʻlsa — yozing.';
+  if(has('nima qila olasan','nima qila olasiz','imkoniyat','nimalarni bilasan','yordam ber','help'))
+    return'Men shu paneldagi maʼlumot boʻyicha javob beraman:\n• sotuv, xarid, farq — oylik yakun\n• QQS yoki aylanma soliq — toʻlanadigan summa\n• bank bilan farq — qaysi hujjat bankda yoʻq\n• qarzlar — kim sizga, siz kimga\n• Didox — kiruvchi/chiquvchi hujjatlar\n• muddatlar — yaqin sanalar\n• “nega” deb soʻrasangiz — muammoning sababini aytaman\n• namuna, 1C hisobot — qanday qilishni oʻrgataman';
   if(has('didox')){
     const all=S.didox.docs;if(!all.length)return TEACH.didox;
     const oy=all.filter(x=>dxSana(x).startsWith(S.month)),kir=oy.filter(dxKir),chi=oy.filter(x=>!dxKir(x)),kut=all.filter(x=>x.imzo);
