@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<title>AL Buxgalter Ishchi</title>
+<style>
+  :root{--bg:#0f1b2d;--pn:#16253b;--ln:#24395a;--tx:#e8eef7;--mu:#8ea3bf;--ok:#22a35a;--wa:#d99a1e;--er:#d9473b;--ac:#2f7bdc}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 "Segoe UI",system-ui,Arial,sans-serif}
+  header{display:flex;align-items:center;gap:12px;padding:14px 18px;background:linear-gradient(90deg,#123a6b,#1d5fa8,#0e8a7a)}
+  header b{font-size:17px}
+  header .sp{flex:1}
+  button{font:inherit;border:0;border-radius:9px;padding:8px 13px;cursor:pointer;background:#2a4366;color:var(--tx)}
+  button.ok{background:var(--ok);color:#fff;font-weight:700}
+  button.ac{background:var(--ac);color:#fff;font-weight:700}
+  button.no{background:transparent;color:#ff9b93}
+  button:disabled{opacity:.5;cursor:default}
+  main{padding:16px 18px;display:grid;gap:14px}
+  .pn{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:14px}
+  .pn h3{margin:0 0 10px;font-size:15px}
+  .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .f{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}
+  .f:first-child{border-top:0}
+  .nm{font-weight:700}
+  .mu{color:var(--mu);font-size:12.5px}
+  .tg{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:7px;background:#24395a;color:#bcd}
+  .tg.tayyor{background:#163f2a;color:#7fe0a5}.tg.xato,.tg.kirish{background:#4a1f1c;color:#ffb0a8}.tg.ish{background:#4a3a14;color:#ffd27a}
+  .ac-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  #jr{height:170px;overflow:auto;font:12px/1.5 Consolas,monospace;color:#b9c8dc;white-space:pre-wrap}
+  input[type=number]{width:70px;padding:6px;border-radius:7px;border:1px solid var(--ln);background:#0f1b2d;color:var(--tx)}
+  .warn{background:#3a2d10;border-color:#6b5317}
+</style>
+</head>
+<body>
+<header>
+  <b>🧾 AL Buxgalter Ishchi</b><span class="mu" style="color:#d6e6ff">· Didox hujjatlari, bank, panel va bot</span>
+  <span class="sp"></span>
+  <button id="bYng" title="Yangi versiya bo'lsa yuklab, o'rnatib qayta ochadi">⬆️ Yangilash</button>
+  <button class="ok" id="bHammasi">🔄 Hozir yig'ish</button>
+</header>
+<main>
+  <div class="pn" id="pFr">
+    <div class="row" style="margin-bottom:6px"><h3 style="margin:0">🏢 Firmalar</h3><span style="flex:1"></span>
+      <button class="ac" id="bQd" data-q="didox">➕ Korxona qo'shish (didox.uz)</button>
+    </div>
+    <div class="mu" style="margin-bottom:8px">Har bir firma <b>bir marta</b> ulanadi: ochilgan oynada kalitni tanlab, E-IMZO parolini kiritasiz. Keyin robot shu korxonaning Didox kabinetidan hujjatlarni o'zi o'qiydi. Sessiya tugasa — «Kirish» ni yana bosasiz.</div>
+    <div id="fl"></div>
+  </div>
+
+  <div class="pn" id="pDx">
+    <div class="row" style="margin-bottom:6px"><h3 style="margin:0">🧾 Buxgalter ishi</h3><span style="flex:1"></span><button id="bBux">☁️ Buxgalter paneli</button><button id="bBot2">🤖 Bot</button></div>
+    <div class="row" style="margin:6px 0 10px"><button class="ac" id="bEp">🔑 E-IMZO paroli — hamma korxonalar uchun</button><span class="mu">Hamma kalitlarning paroli bir xil bo'lsa — shu yerga bir marta kiriting. Korxona qatoridagi 🔑 faqat paroli boshqacha korxona uchun.</span></div>
+    <h4 style="margin:10px 0 4px">📥 Didox</h4>
+    <div class="mu">Robot har yig'ishda didox.uz kabinetiga o'zi kiradi (kalitni INN bo'yicha topib, E-IMZO parolini o'zi yozadi) va kiruvchi hujjatlarni o'qiydi — hisob-faktura, ishonchnoma, ТТЮ, akt, hammasi. Yangi hujjat chiqsa, botga xabar yuboradi: turi, kimdan, summasi, raqami.<br>Botdan buyruq berish: <b>/holat</b>, <b>/didox</b>, <b>/yigish</b>, <b>/imzo</b>, <b>/bank</b>, <b>/zaxira</b>. Birinchi yig'ishda mavjud hujjatlar ro'yxatga olinadi, xabar keyingilaridan boshlanadi.<br>«☁️ Buxgalter paneli» tugmasi orqali ulasangiz, robot o'qigan hujjatlar va tovarlar AL Buxgalter panelining «Didox» bo'limiga ham yuboriladi.</div>
+    <div class="row" style="margin-top:8px"><label><input type="checkbox" id="cKun"> Ertalabki yig'ma xabar</label><input id="iKun" type="time" style="width:110px"><span class="mu">Har kuni shu vaqtda botga kunlik hisobot keladi: kirim, chiqim, imzo kutayotganlar.</span></div>
+    <h3 style="margin:14px 0 4px">🏦 Bank ko'chirmasi</h3>
+    <div class="mu">Bank dasturidan yuklab olingan Excel yoki CSV ko'chirma shu papkaga tushsa, robot uni o'zi o'qib Buxgalter panelining «Bank» bo'limiga yuboradi va botga xabar beradi. Fayl nomi muhim emas, bir fayl ikki marta yuborilmaydi.</div>
+    <div class="row" style="margin-top:6px"><button id="bBank">📁 Papka tanlash</button><input id="iBankKo" placeholder="Panelda qaysi korxona (masalan: KROFF)" style="width:260px"><span class="mu" id="sBank"></span></div>
+    <h4 style="margin:14px 0 4px">💾 Zaxira</h4>
+    <div class="mu">Robot har kuni belgilangan vaqtda 1C bazasi, panel ma'lumoti va o'z sozlamalarining nusxasini saqlaydi. Eng yaxshisi — zaxira papkasi Google Drive yoki Yandex Disk papkasi bo'lsin, shunda nusxa bulutga ham ketadi. Eski nusxalar o'zi tozalanadi.</div>
+    <div class="row" style="margin-top:6px"><label><input type="checkbox" id="cZax"> Kunlik zaxira</label><input id="iZaxV" type="time" style="width:110px"><input id="iZaxS" type="number" min="2" max="60" style="width:70px" title="Nechta nusxa saqlansin"><button id="bZaxJ">📁 Zaxira papkasi</button><button id="bZaxM">🗄 1C bazasi papkasi</button><button id="bZaxH">💾 Hozir saqlash</button></div>
+    <div class="mu" id="sZax" style="margin-top:4px"></div>
+  </div>
+
+  <div class="pn" id="pAv">
+    <h3>⚙️ Avtomatik yig'ish</h3>
+    <div class="row">
+      <label><input type="checkbox" id="cAvto"> Avtomatik yig'ish</label>
+      <span>har</span><input type="number" id="nHar" min="15" max="720"><span>daqiqada</span>
+      <label style="margin-left:14px"><input type="checkbox" id="cAuto"> Windows bilan birga ishga tushsin</label>
+      <span style="flex:1"></span><span class="mu" id="kel"></span>
+    </div>
+  </div>
+
+  <div class="pn"><h3>📜 Jurnal</h3><div id="jr"></div></div>
+</main>
+<script>
+const $ = (i) => document.getElementById(i);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const PN = { didox: 'didox.uz' };
+let H = null;
+function vaqt(s) { if (!s) return '—'; const d = new Date(s); return d.toLocaleDateString('ru-RU') + ' ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); }
+function tag(h) {
+  const c = h === 'tayyor' ? 'tayyor' : h === 'xato' ? 'xato' : h === 'kirish kerak' ? 'kirish' : /yig|kiril/.test(h || '') ? 'ish' : '';
+  return '<span class="tg ' + c + '">' + esc(h || 'yangi') + '</span>';
+}
+function chiz() {
+  if (!H) return;
+  $('bHammasi').disabled = H.ishlayapti || !H.firmalar.length;
+  $('bHammasi').textContent = H.ishlayapti ? '⏳ Yig\'ilmoqda…' : '🔄 Hozir yig\'ish';
+  if (document.activeElement !== $('nHar')) $('nHar').value = H.har;
+  $('cAvto').checked = H.avto; $('cAuto').checked = H.autostart;
+  if (!$('bYng').disabled) $('bYng').textContent = '⬆️ Yangilash' + (H.versiya ? ' (' + H.versiya + ')' : '');
+  $('bBot2').textContent = '🤖 Bot' + (H.bot ? (H.botChat ? ' ✓' : ' …') : '');
+  if ($('bBux')) $('bBux').textContent = '☁️ Buxgalter paneli' + (H.bux ? ' ✓' : '');
+  if ($('cKun')) { $('cKun').checked = !H.kunlikYoq; $('iKun').value = H.kunlikVaqt || '08:30'; }
+  if ($('sBank')) { $('sBank').textContent = H.bankPapka ? H.bankPapka : 'papka tanlanmagan'; if (document.activeElement !== $('iBankKo')) $('iBankKo').value = H.bankKorxona || ''; }
+  if ($('cZax')) {
+    $('cZax').checked = !H.zaxYoq; $('iZaxV').value = H.zaxVaqt || '22:00'; $('iZaxS').value = H.zaxSon || 7;
+    $('sZax').textContent = 'Zaxira papkasi: ' + (H.zaxJoy || 'tanlanmagan') + ' · 1C bazasi: ' + (H.zaxManba || 'tanlanmagan') + (H.zaxOxirgi ? ' · oxirgi nusxa: ' + H.zaxOxirgi : '');
+  }
+  $('bEp').textContent = '🔑 E-IMZO paroli — hamma korxonalar uchun' + ((H.eimzo || []).includes('*') ? ' ✓' : '');
+  $('kel').textContent = H.avto && H.keyingi ? 'Keyingi: ' + new Date(H.keyingi).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '';
+  const FR = H.firmalar.filter((f) => f.platforma === 'didox');
+  $('fl').innerHTML = FR.length ? FR.map((f) =>
+    '<div class="f"><input type="checkbox" title="Avtomatik yig\'ishga qo\'shilsin" data-oc="' + f.id + '"' + (f.ochiq === false ? '' : ' checked') + '>' +
+    '<div><div class="nm">' + esc(f.nom || 'Yangi firma (kirilmoqda…)') + '</div>' +
+    '<div class="mu">' + PN[f.platforma] + ' · ' + tag(f.holat) + (f.bosqich ? ' · ' + esc(f.bosqich) : '') + ' · oxirgi: ' + vaqt(f.oxirgi) + (f.xato ? '<br><span style="color:#ffb0a8">' + esc(f.xato) + '</span>' : '') + '</div></div>' +
+    '<div class="ac-btns">' +
+      (f.holat === 'kirish kerak' || f.holat === 'yangi' ? '<button class="ac" data-k="' + f.id + '">🔑 Kirish</button>' : '<button data-y="' + f.id + '"' + (H.ishlayapti ? ' disabled' : '') + '>🔄 Yig\'ish</button>') +
+      (true ? '<button data-e="' + f.id + '" title="E-IMZO parolini saqlash — robot imzolashda o\'zi kiritadi (faqat shu kompyuterda, shifrlangan)">🔑 E-IMZO' + ((H.eimzo || []).includes(f.id) ? ' ✓' : '') + '</button>' : '') +
+      (true ? '<button data-i="' + f.id + '" title="Firma INN (YaTT — PINFL): bir marta kiritiladi, robot kalitni shu raqam bo\'yicha topadi">INN' + (f.inn ? ' ✓' : '') + '</button>' : '') +
+      '<button data-s="' + f.id + '" title="Kabinet oynasini ko\'rsatish">👁</button>' +
+      '<button class="no" data-d="' + f.id + '" title="Olib tashlash">✕</button>' +
+    '</div></div>').join('') : '<div class="mu">Hali korxona yo\'q. Yuqoridagi «➕ Korxona qo\'shish» ni bosing.</div>';
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.q) ishchi.qosh();
+  else if (b.dataset.k) ishchi.kirish(b.dataset.k);
+  else if (b.dataset.y) ishchi.yigish(b.dataset.y);
+  else if (b.dataset.s) ishchi.korsat(b.dataset.s);
+  else if (b.dataset.d) ishchi.ochir(b.dataset.d);
+  else if (b.dataset.e) eimzoSora(b.dataset.e);
+  else if (b.dataset.i) innSora(b.dataset.i);
+});
+function innSora(id) {
+  const f = (H && H.firmalar || []).find((x) => x.id === id) || {};
+  document.getElementById('ePd')?.remove();
+  const d = document.createElement('div'); d.id = 'ePd';
+  d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99';
+  d.innerHTML = '<div class="pn" style="width:420px;margin:0"><h3 style="margin:0 0 8px">INN — ' + esc(f.nom || 'Firma') + '</h3>' +
+    '<div class="mu" style="margin-bottom:10px">Firma INN (STIR, 9 raqam); YaTT uchun PINFL (14 raqam) ham bo\'ladi. Bir marta kiritiladi — robot kirishda E-IMZO kalitini shu raqam bo\'yicha topadi. Bo\'sh qoldirib saqlansa — o\'chadi.</div>' +
+    '<input type="text" inputmode="numeric" id="ePi" placeholder="masalan 307291211" style="width:100%;box-sizing:border-box;padding:8px;border-radius:7px;border:1px solid var(--ln);background:#0f1b2d;color:var(--tx);font-size:15px">' +
+    '<div class="row" style="margin-top:10px;justify-content:flex-end"><button id="ePx">Bekor</button><button class="ok" id="ePs">Saqlash</button></div></div>';
+  document.body.appendChild(d);
+  const i = d.querySelector('#ePi'); i.value = f.inn || '';
+  const yop = () => d.remove();
+  d.querySelector('#ePx').onclick = yop;
+  d.querySelector('#ePs').onclick = async () => { const r = await ishchi.inn(id, i.value); if (r && r.xato) { alert(r.xato); return; } yop(); };
+  i.onkeydown = (e) => { if (e.key === 'Enter') d.querySelector('#ePs').click(); if (e.key === 'Escape') yop(); };
+  i.focus();
+}
+function eimzoSora(id) {
+  const f = id === '*' ? { nom: 'hamma firmalar' } : (H && H.firmalar || []).find((x) => x.id === id); const bor = (H && H.eimzo || []).includes(id);
+  document.getElementById('ePd')?.remove();
+  const d = document.createElement('div'); d.id = 'ePd';
+  d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99';
+  d.innerHTML = '<div class="pn" style="width:420px;margin:0"><h3 style="margin:0 0 8px">🔑 E-IMZO paroli — ' + esc(f && f.nom || 'Firma') + '</h3>' +
+    '<div class="mu" style="margin-bottom:10px">Robot E-IMZO oynasi chiqqanda shu parolni o\'zi yozadi (kirishda ham, imzolashda ham). Parol faqat shu kompyuterda, Windows bilan shifrlangan holda saqlanadi, hech qayerga yuborilmaydi.' + (bor ? '<br><b>Hozir saqlangan.</b> Yangisini yozing yoki «O\'chirish» ni bosing.' : '') + '</div>' +
+    '<input type="password" id="ePi" placeholder="E-IMZO kalit paroli" style="width:100%;box-sizing:border-box;padding:8px;border-radius:7px;border:1px solid var(--ln);background:#0f1b2d;color:var(--tx);font-size:15px">' +
+    '<div class="row" style="margin-top:10px;justify-content:flex-end"><button id="ePx">Bekor</button>' + (bor ? '<button class="no" id="ePo">O\'chirish</button>' : '') + '<button class="ok" id="ePs">Saqlash</button></div></div>';
+  document.body.appendChild(d);
+  const yop = () => d.remove();
+  const yubor = async (p) => { const r = await ishchi.eimzo(id, p); if (r && r.xato) alert(r.xato); yop(); };
+  d.querySelector('#ePx').onclick = yop;
+  d.querySelector('#ePs').onclick = () => { const p = d.querySelector('#ePi').value; if (!p) return; yubor(p); };
+  if (bor) d.querySelector('#ePo').onclick = () => { if (confirm('Saqlangan parol o\'chirilsinmi?')) yubor(''); };
+  d.querySelector('#ePi').onkeydown = (e) => { if (e.key === 'Enter') d.querySelector('#ePs').click(); if (e.key === 'Escape') yop(); };
+  d.querySelector('#ePi').focus();
+}
+document.addEventListener('change', (e) => { const c = e.target; if (c.dataset && c.dataset.oc) ishchi.ochiq(c.dataset.oc, c.checked); });
+$('bHammasi').onclick = () => ishchi.hammasi();
+$('bYng').onclick = async () => { $('bYng').disabled = true; $('bYng').textContent = '⏳ Tekshirilmoqda…'; const r = await ishchi.yangila(); if (r && r.xato) alert(r.xato); setTimeout(() => { $('bYng').disabled = false; $('bYng').textContent = '⬆️ Yangilash' + (H && H.versiya ? ' (' + H.versiya + ')' : ''); }, 8000); };
+$('bBux').onclick = () => buxSora();
+function buxSora() {
+  const bor = H && H.bux;
+  document.getElementById('eBx')?.remove();
+  const d = document.createElement('div'); d.id = 'eBx';
+  d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99';
+  const inp = (id, ph, t) => '<input type="' + (t || 'text') + '" id="' + id + '" placeholder="' + ph + '" style="width:100%;box-sizing:border-box;padding:8px;border-radius:7px;border:1px solid var(--ln);background:#0f1b2d;color:var(--tx);font-size:14px;margin-top:6px">';
+  d.innerHTML = '<div class="pn" style="width:480px;margin:0"><h3 style="margin:0 0 8px">\u2601\ufe0f AL Buxgalter paneli</h3>' +
+    '<div class="mu" style="margin-bottom:4px">Didoxdan o\'qilgan hujjatlar va tovarlar panelning «Didox» bo\'limiga yuboriladi. Ma\'lumotlarni panelning «Sozlama» bo\'limidan oling: Project URL, Publishable (anon) kalit, kirish emaili va paroli. Hammasi faqat shu kompyuterda, shifrlangan holda saqlanadi.' +
+    (bor ? '<br><b>Hozir ulangan:</b> ' + (H.buxEmail || '') : '') + '</div>' +
+    inp('eBu', 'https://xxxx.supabase.co') + inp('eBk', 'Publishable (anon) kalit') + inp('eBe', 'Email') + inp('eBp', 'Parol', 'password') +
+    '<div class="row" style="margin-top:10px;justify-content:flex-end"><button id="eBx">Bekor</button>' + (bor ? '<button class="no" id="eBo">Uzish</button>' : '') + '<button class="ok" id="eBs">Saqlash</button></div></div>';
+  document.body.appendChild(d);
+  const yop = () => d.remove();
+  d.querySelector('#eBu').value = (H && H.buxUrl) || '';
+  d.querySelector('#eBe').value = (H && H.buxEmail) || '';
+  d.querySelector('#eBx').onclick = yop;
+  d.querySelector('#eBs').onclick = async () => {
+    const o = { url: d.querySelector('#eBu').value, key: d.querySelector('#eBk').value, email: d.querySelector('#eBe').value, parol: d.querySelector('#eBp').value };
+    const r = await ishchi.bux(o); if (r && r.xato) { alert(r.xato); return; } yop();
+  };
+  if (bor) d.querySelector('#eBo').onclick = async () => { if (!confirm('Buxgalter paneli ulanishi uzilsinmi?')) return; await ishchi.bux(null); yop(); };
+  d.onkeydown = (e) => { if (e.key === 'Escape') yop(); };
+  d.querySelector('#eBu').focus();
+}
+$('bBot2').onclick = () => botSora();
+tabQoy('birja');
+function botSora() {
+  const bor = H && H.bot; const ulandi = H && H.botChat;
+  document.getElementById('ePd')?.remove();
+  const d = document.createElement('div'); d.id = 'ePd';
+  d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99';
+  d.innerHTML = '<div class="pn" style="width:460px;margin:0"><h3 style="margin:0 0 8px">🤖 Didox boti</h3>' +
+    '<div class="mu" style="margin-bottom:10px">Telegram\'da <b>@BotFather</b> ga <b>/newbot</b> yozib, yangi bot oching — u sizga <b>token</b> beradi. Shu tokenni pastga qo\'ying. Keyin yangi botni ochib <b>/start</b> deb yozing: robot shu chatni eslab qoladi va yangi hujjatlar haqida shu yerga yozadi, siz esa unga buyruq berasiz (/holat, /didox, /imzo, /bank, /zaxira).<br>Token faqat shu kompyuterda, shifrlangan holda saqlanadi.' +
+    (bor ? '<br><b>Hozir saqlangan.</b> ' + (ulandi ? 'Bot ulangan ✓' : 'Botga «/start» deb yozing — hali ulanmagan.') : '') + '</div>' +
+    '<input type="password" id="ePi" placeholder="Bot tokeni" style="width:100%;box-sizing:border-box;padding:8px;border-radius:7px;border:1px solid var(--ln);background:#0f1b2d;color:var(--tx);font-size:15px">' +
+    '<div class="row" style="margin-top:10px;justify-content:flex-end"><button id="ePx">Bekor</button>' + (bor ? '<button class="no" id="ePo">O\'chirish</button>' : '') + '<button class="ok" id="ePs">Saqlash</button></div></div>';
+  document.body.appendChild(d);
+  const yop = () => d.remove();
+  const yubor = async (v) => { const r = await ishchi.bot(v); if (r && r.xato) { alert(r.xato); return; } yop(); };
+  d.querySelector('#ePx').onclick = yop;
+  d.querySelector('#ePs').onclick = () => { const p = d.querySelector('#ePi').value.trim(); if (!p) return; yubor(p); };
+  if (bor) d.querySelector('#ePo').onclick = () => { if (confirm('Bot tokeni o\'chirilsinmi?')) yubor(''); };
+  d.querySelector('#ePi').onkeydown = (e) => { if (e.key === 'Enter') d.querySelector('#ePs').click(); if (e.key === 'Escape') yop(); };
+  d.querySelector('#ePi').focus();
+}
+$('bBank').onclick = async () => { const r = await ishchi.bankPapka(); if (r && r.ok && !$('iBankKo').value.trim()) alert("Papka tanlandi. Endi yoniga panelda qaysi korxona ekanini yozing — panelda turgan nom bilan bir xil bo‘lsin."); };
+$('iBankKo').onchange = () => ishchi.sozla({ bankKorxona: $('iBankKo').value.trim() });
+$('bZaxJ').onclick = () => ishchi.zaxPapka('joy');
+$('bZaxM').onclick = () => ishchi.zaxPapka('manba');
+$('bZaxH').onclick = async () => { if (!confirm('Zaxira hozir saqlansinmi? Katta baza bo\'lsa bir necha daqiqa olishi mumkin.')) return; await ishchi.zaxHozir(); };
+$('cZax').onchange = () => ishchi.sozla({ zaxYoq: !$('cZax').checked });
+$('iZaxV').onchange = () => { if (/^\d{2}:\d{2}$/.test($('iZaxV').value)) ishchi.sozla({ zaxVaqt: $('iZaxV').value }); };
+$('iZaxS').onchange = () => ishchi.sozla({ zaxSon: +$('iZaxS').value || 7 });
+$('cKun').onchange = () => ishchi.sozla({ kunlikYoq: !$('cKun').checked });
+$('iKun').onchange = () => { if (/^\d{2}:\d{2}$/.test($('iKun').value)) ishchi.sozla({ kunlikVaqt: $('iKun').value }); };
+$('cAvto').onchange = () => ishchi.sozla({ avto: $('cAvto').checked });
+$('cAuto').onchange = () => ishchi.sozla({ autostart: $('cAuto').checked });
+$('nHar').onchange = () => ishchi.sozla({ har: +$('nHar').value });
+$('bEp').onclick = () => eimzoSora('*');
+ishchi.on('holat', (d) => { H = d; chiz(); });
+ishchi.on('jurnal', (q) => { const j = $('jr'); j.textContent += q + '\n'; j.scrollTop = j.scrollHeight; });
+ishchi.holat().then((L) => { $('jr').textContent = (L || []).join('\n') + (L && L.length ? '\n' : ''); $('jr').scrollTop = 1e9; });
+setInterval(chiz, 30000);
+</script>
+</body>
+</html>
