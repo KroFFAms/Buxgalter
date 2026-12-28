@@ -1,0 +1,21 @@
+const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('ishchi', {
+  holat: () => ipcRenderer.invoke('holat'),
+  qosh: () => ipcRenderer.invoke('qosh'),
+  kirish: (id) => ipcRenderer.invoke('kirish', id),
+  yigish: (id) => ipcRenderer.invoke('yigish', id),
+  hammasi: () => ipcRenderer.invoke('hammasi'),
+  korsat: (id) => ipcRenderer.invoke('korsat', id),
+  ochiq: (id, v) => ipcRenderer.invoke('ochiq', id, v),
+  ochir: (id) => ipcRenderer.invoke('ochir', id),
+  sozla: (o) => ipcRenderer.invoke('sozla', o),
+  yangila: () => ipcRenderer.invoke('yangila'),
+  bot: (token) => ipcRenderer.invoke('bot', token),
+  bux: (o) => ipcRenderer.invoke('bux', o),
+  bankPapka: () => ipcRenderer.invoke('bankpapka'),
+  zaxPapka: (tur) => ipcRenderer.invoke('zaxpapka', tur),
+  zaxHozir: () => ipcRenderer.invoke('zaxhozir'),
+  inn: (id, inn) => ipcRenderer.invoke('inn', id, inn),
+  eimzo: (id, parol) => ipcRenderer.invoke('eimzo', id, parol),
+  on: (ch, cb) => ipcRenderer.on(ch, (_e, d) => cb(d)),
+});

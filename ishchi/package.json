@@ -1,0 +1,53 @@
+{
+  "name": "al-buxgalter-ishchi",
+  "productName": "AL Buxgalter Ishchi",
+  "version": "1.0.0",
+  "description": "Didox hujjatlarini o'zi o'qiydi, Buxgalter paneliga yuboradi, bank ko'chirmasi va zaxira",
+  "main": "main.js",
+  "author": "KROFF",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "6.3.9"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "uz.kroff.buxgalter.ishchi",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "KroFFAms",
+        "repo": "Buxgalter"
+      }
+    ],
+    "productName": "AL Buxgalter Ishchi",
+    "files": [
+      "main.js",
+      "preload.js",
+      "ui/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "AL Buxgalter Ishchi",
+      "artifactName": "AL-Buxgalter-Ishchi-${version}.exe"
+    }
+  }
+}
