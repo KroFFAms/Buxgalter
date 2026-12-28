@@ -1,7 +1,7 @@
 {
   "name": "al-buxgalter-ishchi",
   "productName": "AL Buxgalter Ishchi",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Didox hujjatlarini o'zi o'qiydi, Buxgalter paneliga yuboradi, bank ko'chirmasi va zaxira",
   "main": "main.js",
   "author": "KROFF",

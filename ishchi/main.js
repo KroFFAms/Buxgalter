@@ -387,10 +387,10 @@ async function didoxTovarlar(f, w, yangi) {
   }
   return out;
 }
-// Tovarlarni Excel ochadigan faylga yozadi: Hujjatlar/AL-BIRJACHIM Didox/<korxona> — <oy>.csv
+// Tovarlarni Excel ochadigan faylga yozadi: Hujjatlar/AL Buxgalter Didox/<korxona> — <oy>.csv
 function didoxCsv(f, satrlar) {
   if (!satrlar.length) return '';
-  const dir = path.join(app.getPath('documents'), 'AL-BIRJACHIM Didox');
+  const dir = path.join(app.getPath('documents'), 'AL Buxgalter Didox');
   try { fs.mkdirSync(dir, { recursive: true }); } catch (_) { /* */ }
   const oy = new Date().toISOString().slice(0, 7);
   const nomF = String(f.nom || f.id).replace(/[\\/:*?"<>|]/g, '').slice(0, 40).trim();
@@ -1273,7 +1273,7 @@ function botSavol(matn) {
     return '💰 Oxirgi o\'qilgan kiruvchi hujjatlar summasi: ' + botPul(jami) + '\n' + q.join('\n');
   }
   if (/tovar|mahsulot|excel|jadval|fayl|товар|файл/.test(t)) {
-    return '📄 Tovarlar jadvali shu papkada:\n' + path.join(app.getPath('documents'), 'AL-BIRJACHIM Didox') +
+    return '📄 Tovarlar jadvali shu papkada:\n' + path.join(app.getPath('documents'), 'AL Buxgalter Didox') +
       '\nHar korxona va har oy uchun alohida fayl, Excel\'da ochiladi.';
   }
   if (/hujjat|faktura|kirim|yangi|keldi|документ|счет|приход|nima bor/.test(t)) {
